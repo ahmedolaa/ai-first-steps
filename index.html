@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17543f">
+<title>AI First Steps</title>
+<meta name="claude:search" content="AI First Steps is a small learning game for beginners, in English and Hausa, played on a phone. The player practises asking a friendly robot clearly, catching its mistakes, and choosing what is safe to share, earning stars and a certificate. It looks like a chat app with a journey map and illustrated scenes. An AI literacy game, prompt practice, digital skills activity.">
+<style>
+  :root {
+    --bg: #f4efe4; --card: #ffffff; --ink: #1c2621; --soft: #5f6d65;
+    --green: #1f6f54; --green-dark: #154a38; --green-pale: #e2f0e9;
+    --orange: #dd7426; --orange-pale: #fdebdc; --red: #b5382c; --red-pale: #fbe4e1;
+    --line: #ddd5c5; --gold: #e2a400; --thread: #ebe4d6;
+    --shadow: 0 1px 2px rgba(28,38,33,.06), 0 6px 18px rgba(28,38,33,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    font-size: 16.5px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+  #app { max-width: 520px; margin: 0 auto; min-height: 100vh; }
+  .page { padding: 14px 14px 44px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; line-height: 1.15; letter-spacing: -.01em; }
+  h2 { font-size: 1.12rem; margin: 0; line-height: 1.3; }
+  p { margin: 0 0 8px; }
+  .soft { color: var(--soft); }
+  .label { font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--soft); margin: 0 0 6px; }
+
+  /* top bar */
+  .bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 6px;
+    background: var(--green-dark); color: #fff; padding: 8px 12px; }
+  .bar .title { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { border: 1.5px solid rgba(255,255,255,.35); color: #fff; border-radius: 999px; padding: 5px 11px;
+    font-weight: 600; font-size: .85rem; min-height: 38px; }
+  .pill.on { background: #fff; color: var(--green-dark); border-color: #fff; }
+  .pill.snd { min-width: 38px; padding: 5px 8px; }
+  .pill.snd.off { opacity: .55; text-decoration: line-through; }
+
+  /* home */
+  .hero { background: linear-gradient(165deg, var(--green-dark), var(--green)); color: #fff;
+    padding: 6px 18px 22px; border-radius: 0 0 26px 26px; display: flex; gap: 14px; align-items: center; }
+  .hero svg { width: 96px; height: 96px; flex: none; }
+  .hero p { margin: 0; opacity: .9; font-size: .95rem; }
+  .level { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; margin: -14px 14px 0; position: relative; }
+  .level .row { display: flex; align-items: baseline; gap: 8px; }
+  .level b { font-size: 1.02rem; }
+  .level .cnt { margin-left: auto; font-weight: 700; color: var(--gold); }
+  .meter { height: 8px; background: var(--line); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #f0c341); border-radius: 4px; transition: width .4s; }
+  .path { position: relative; margin-top: 16px; }
+  .path::before { content: ""; position: absolute; left: 38px; top: 30px; bottom: 30px; border-left: 3px dotted var(--line); }
+  .station { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 12px; margin-bottom: 10px; min-height: 76px; }
+  .station:active { transform: scale(.985); }
+  .station .ico { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; flex: none; }
+  .station .ico svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .station .name { font-weight: 700; display: block; }
+  .station .sub { font-size: .86rem; color: var(--soft); display: block; }
+  .station .st { margin-left: auto; font-size: .86rem; font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .station.locked { opacity: .6; }
+  .foot { text-align: center; font-size: .78rem; color: var(--soft); margin-top: 16px; }
+
+  /* shared */
+  .btn { display: block; width: 100%; background: var(--green); color: #fff; font-weight: 700; border-radius: 14px;
+    padding: 13px 16px; min-height: 50px; font-size: 1.02rem; box-shadow: 0 2px 0 var(--green-dark); }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn.alt { background: var(--card); color: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
+  .btn.warn { background: var(--orange); box-shadow: 0 2px 0 #a9551a; }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px; }
+  .progress { display: flex; gap: 5px; margin-bottom: 12px; }
+  .progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .progress i.done { background: var(--green); }
+  .progress i.now { background: var(--orange); }
+  .who { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 1.15rem; display: grid; place-items: center; flex: none; }
+  .who .role { font-weight: 700; }
+  .starline { font-size: 1.9rem; text-align: center; letter-spacing: 4px; color: var(--gold); margin: 4px 0; }
+  .starline .off { color: var(--line); }
+  .streak { display: inline-block; background: var(--orange); color: #fff; border-radius: 999px; padding: 2px 12px; font-size: .86rem; font-weight: 700; margin-top: 6px; }
+  .note { border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-weight: 600; }
+  .note.ok { background: var(--green-pale); color: var(--green-dark); }
+  .note.no { background: var(--orange-pale); color: #8a4310; }
+
+  /* chat */
+  .chat { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px; }
+  .chat-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .chat-head svg { width: 36px; height: 36px; flex: none; }
+  .chat-head .nm { font-weight: 700; line-height: 1.1; }
+  .chat-head .on { font-size: .78rem; color: var(--soft); }
+  .chat-head .on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #35a66f; margin-right: 5px; }
+  .thread { background: var(--thread); padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 64px; }
+  .thread .empty { color: var(--soft); font-size: .9rem; text-align: center; padding: 8px; }
+  .b { max-width: 88%; padding: 9px 12px; border-radius: 16px; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+  .b p:last-child { margin-bottom: 0; }
+  .b.me { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 5px; scroll-margin-top: 64px; }
+  .b.robo { align-self: flex-start; background: #fff; border-bottom-left-radius: 5px; }
+  .b.robo .bad { color: var(--red); }
+  .coach { align-self: center; max-width: 96%; font-size: .9rem; font-weight: 600; border-radius: 12px; padding: 8px 12px; text-align: left; }
+  .coach.ok { background: var(--green-pale); color: var(--green-dark); }
+  .coach.no { background: var(--orange-pale); color: #8a4310; }
+  .coach ul { margin: 4px 0 0; padding-left: 18px; font-weight: 500; }
+  .typing { display: flex; gap: 4px; height: 18px; align-items: center; overflow: hidden; animation: gone .01s linear .65s forwards; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); animation: dot .6s infinite alternate; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { to { transform: translateY(-4px); opacity: .4; } }
+  @keyframes gone { to { height: 0; opacity: 0; } }
+  /* "backwards" keeps a line hidden only while it waits its turn; if animations never run, it is simply visible */
+  .tw { animation: linein .35s ease-out backwards; animation-delay: calc(.7s + var(--i) * .4s); }
+  @keyframes linein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .composer { padding: 12px; border-top: 1px solid var(--line); }
+  .chips { display: flex; flex-direction: column; gap: 7px; }
+  .chip { text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 12px;
+    padding: 10px 11px; min-height: 46px; display: flex; gap: 10px; align-items: flex-start; }
+  .chip .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--soft); flex: none; margin-top: 1px;
+    display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; }
+  .chip.on { border-color: var(--green); background: var(--green-pale); }
+  .chip.on .box { background: var(--green); border-color: var(--green); }
+  .draft { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+  .draft .txt { flex: 1; background: var(--bg); border: 1.5px solid var(--line); border-radius: 18px; padding: 9px 13px; min-height: 44px; font-size: .95rem; }
+  .draft .txt.empty { color: var(--soft); font-style: italic; }
+  .sendbtn { width: 48px; height: 48px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; flex: none; box-shadow: 0 2px 0 #a9551a; }
+  .sendbtn svg { width: 22px; height: 22px; fill: #fff; }
+  .sendbtn[disabled] { opacity: .4; }
+  .opt { display: block; width: 100%; text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 11px 12px; margin-top: 8px; min-height: 48px; }
+  .opt.hit { border-color: var(--green); background: var(--green-pale); font-weight: 700; }
+  .opt.miss { border-color: var(--red); background: var(--red-pale); }
+  .opt[disabled] { cursor: default; }
+  .sent { display: block; width: 100%; text-align: left; padding: 7px 8px; margin: 2px -8px; border-radius: 8px; border-bottom: 2px dotted var(--line); }
+  .sent:last-child { border-bottom: 0; }
+  .sent.hit { background: var(--green-pale); font-weight: 700; border-bottom-color: transparent; }
+  .sent.miss { background: var(--red-pale); border-bottom-color: transparent; }
+  .sent[disabled] { cursor: default; color: var(--ink); }
+  .ask-line { font-weight: 700; margin: 0 0 10px; }
+  .bigcard { text-align: center; font-size: 1.25rem; font-weight: 700; padding: 30px 14px; border-radius: 20px;
+    background: var(--card); box-shadow: 0 2px 0 var(--line), 0 10px 0 -4px #fff, 0 12px 0 -4px var(--line), var(--shadow); margin-bottom: 22px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .end { text-align: center; padding: 10px 0 6px; }
+  .end svg { width: 110px; height: 110px; }
+
+  /* certificate */
+  .cert { background: #fffdf7; border: 3px double var(--gold); border-radius: 14px; padding: 20px 16px; text-align: center; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .cert .seal { width: 64px; height: 64px; margin: 0 auto 6px; }
+  .cert .ttl { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); font-weight: 700; }
+  .cert .nm { font-size: 1.6rem; font-weight: 800; margin: 8px 0; border-bottom: 2px solid var(--line); padding-bottom: 8px; word-break: break-word; }
+  .cert ul { list-style: none; padding: 0; margin: 10px 0; }
+  .cert li::before { content: "✓ "; color: var(--green); font-weight: 800; }
+  .cert .meta { font-size: .85rem; color: var(--soft); }
+  .field { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; margin: 6px 0 10px; min-height: 50px; }
+  .field:focus { outline: 0; border-color: var(--green); }
+
+  /* scenes, typing, ingredients, swipe */
+  .scene { display: block; width: calc(100% + 28px); margin: -14px -14px 12px; border-radius: 16px 16px 0 0; }
+  .know { background: var(--green-pale); border-radius: 12px; padding: 9px 11px; margin-top: 10px; font-size: .93rem; }
+  .know .label { color: var(--green-dark); margin-bottom: 3px; }
+  .tabs { display: flex; background: var(--bg); border-radius: 999px; padding: 3px; margin-bottom: 10px; }
+  .tabs button { flex: 1; border-radius: 999px; padding: 7px; font-weight: 700; font-size: .9rem; color: var(--soft); min-height: 38px; }
+  .tabs button.on { background: var(--card); color: var(--green-dark); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+  .type { display: block; width: 100%; border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 12px; min-height: 96px; resize: vertical; background: var(--bg); }
+  .type:focus { outline: 0; border-color: var(--green); background: #fff; }
+  .ing { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+  .ing span { font-size: .76rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: rgba(0,0,0,.09); color: var(--soft); }
+  .ing span.got { background: var(--green); color: #fff; }
+  .sure { display: inline-block; font-size: .76rem; font-weight: 700; background: var(--orange-pale); color: #8a4310; border-radius: 999px; padding: 2px 9px; margin-bottom: 6px; }
+  .bigcard { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: transform .2s, background .2s; }
+  .bigcard.drag { transition: none; cursor: grabbing; }
+  .swipehint { text-align: center; font-size: .82rem; color: var(--soft); margin: -12px 0 12px; }
+  .real { border: 2px dashed var(--line); border-radius: 14px; padding: 11px; margin: 12px 0; }
+  .realmsg { background: var(--green-pale); border-radius: 10px; padding: 9px 11px; margin: 0 0 6px; font-weight: 600; user-select: text; -webkit-user-select: text; word-break: break-word; }
+  .realhint { font-size: .86rem; color: var(--soft); }
+  .fasthud { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.15rem; margin-bottom: 8px; }
+  .fasthud .combo { color: var(--orange); }
+  .fastbar { height: 10px; margin: 0 0 20px; }
+  .fastbar i { background: linear-gradient(90deg, var(--orange), var(--gold)); transition: width .1s linear; }
+  .fastcard { min-height: 150px; display: grid; place-items: center; }
+  .fastcard.fok { animation: fok .35s; }
+  .fastcard.fno { animation: fno .35s; }
+  @keyframes fok { from { background: #bfe5d0; transform: scale(.93); } }
+  @keyframes fno { from { background: #f3b7b0; transform: translateX(-10px) rotate(-2deg); } }
+  .bigscore { font-size: 4.2rem; font-weight: 800; color: var(--gold); line-height: 1.1; }
+  .giftcard { border: 2px solid var(--gold); background: linear-gradient(160deg, #fff6d9, #fff); text-align: center; }
+  .gift { font-size: .82rem; color: var(--soft); margin-top: 7px; }
+  .linkbtn { color: var(--green); font-weight: 700; text-decoration: underline; padding: 10px; min-height: 44px; }
+  .guide ol, .guide ul { padding-left: 22px; margin: 6px 0 0; }
+  .guide li { margin-bottom: 7px; }
+
+  /* motion */
+  .robo { animation: bob 2.6s ease-in-out infinite; overflow: visible; }
+  .robo .eyes { animation: blink 4.2s infinite; transform-origin: 50px 52px; }
+  .robo.happy { animation: hop .45s ease-out 3; }
+  .robo.confused { animation: wobble .4s ease-in-out 3; }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  @keyframes hop { 40% { transform: translateY(-9px) rotate(-4deg); } 70% { transform: translateY(0) rotate(3deg); } }
+  @keyframes wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  .pop { animation: pop .3s; }
+  @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  #confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  #confetti i { position: absolute; top: -16px; width: 9px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .robo, .robo .eyes, .robo.happy, .robo.confused, .pop, .shake, .typing i { animation: none; }
+    .tw { opacity: 1; animation: none; } .typing { display: none; }
+  }
+  @media print { .bar, .noprint { display: none !important; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+
+/* =====================================================================
+   TEXT. Every string has English (en) and Hausa (ha).
+   The Hausa is a first draft and must be checked by a fluent speaker.
+   ===================================================================== */
+const UI = {
+  title:    { en: "AI First Steps", ha: "Matakan Farko na AI" },
+  tagline:  { en: "Learn to ask clearly, check the answer, and keep your secrets safe.",
+              ha: "Koyi yin tambaya a fili, duba amsa, da kiyaye sirri." },
+  offline:  { en: "Works without internet", ha: "Yana aiki ba tare da intanet ba" },
+  draft:    { en: "Demo version", ha: "Sigar gwaji" },
+  m1: { en: "Ask clearly", ha: "Yi tambaya a fili" },       m1s: { en: "Give Robo the right details", ha: "Ba Robo cikakken bayani" },
+  m2: { en: "Catch the mistake", ha: "Kama kuskure" },      m2s: { en: "Robo is not always right", ha: "Robo ba koyaushe yake daidai ba" },
+  m3: { en: "Keep it safe", ha: "Kiyaye sirri" },           m3s: { en: "What you should never tell an AI", ha: "Abin da bai kamata a gaya wa AI ba" },
+  m4: { en: "Robo's test", ha: "Jarrabawar Robo" },         m4s: { en: "Use everything you learned", ha: "A yi amfani da duk abin da aka koya" },
+  m5: { en: "Certificate", ha: "Takardar shaida" },         m5s: { en: "Finish all four parts to unlock", ha: "A kammala sassa huɗu don buɗewa" },
+  m5open:   { en: "Get your certificate", ha: "Karɓi takardar shaida" },
+  rank:     { en: "Your level", ha: "Matsayi" },
+  r0: { en: "New learner", ha: "Mai farawa" }, r1: { en: "Robo helper", ha: "Mataimakin Robo" },
+  r2: { en: "Robo trainer", ha: "Mai horar da Robo" }, r3: { en: "AI champion", ha: "Gwarzon AI" },
+  home:     { en: "Home", ha: "Gida" },
+  next:     { en: "Next", ha: "Gaba" },
+  finish:   { en: "Finish", ha: "Gama" },
+  again:    { en: "Play again", ha: "Sake wasa" },
+  sound:    { en: "Sound", ha: "Sauti" },
+  goal:     { en: "Your task", ha: "Aikin da za a yi" },
+  practice: { en: "practice AI", ha: "AI na gwaji" },
+  startChat:{ en: "Build your message below, then send it.", ha: "A haɗa saƙo a ƙasa, sannan a aika." },
+  pick:     { en: "Tap the details to add", ha: "Taɓa bayanan da za a ƙara" },
+  emptymsg: { en: "Your message", ha: "Saƙo" },
+  send:     { en: "Send", ha: "Aika" },
+  win:      { en: "Clear request, good answer!", ha: "Bukata a fili, amsa mai kyau!" },
+  fix:      { en: "The answer is not good yet. Why?", ha: "Amsar ba ta yi kyau ba tukuna. Me ya sa?" },
+  hWho:     { en: "Robo does not know who it is for.", ha: "Robo bai san domin wa ba." },
+  hWhat:    { en: "Robo does not know what it is about.", ha: "Robo bai san game da mene ne ba." },
+  hDetail:  { en: "Robo is missing an important detail.", ha: "Robo ya rasa wani muhimmin bayani." },
+  hHow:     { en: "Robo does not know how you want the answer.", ha: "Robo bai san yadda ake son amsar ba." },
+  hExtra:   { en: "Some of your words do not help Robo. Take them out.", ha: "Wasu kalmomin ba sa taimaka wa Robo. A cire su." },
+  nextStep: { en: "Next step", ha: "Mataki na gaba" },
+  pickNext: { en: "Choose your next message", ha: "Zaɓi saƙo na gaba" },
+  notBest:  { en: "That did not help. Try another.", ha: "Wannan bai taimaka ba. A gwada wani." },
+  fuWin:    { en: "Exactly! You said what to change.", ha: "Daidai! An faɗi abin da za a canja." },
+  boast:    { en: "I am never wrong! Here is my answer:", ha: "Ba na yin kuskure! Ga amsata:" },
+  oops:     { en: "Oops! You caught me.", ha: "Kash! An kama ni." },
+  catchAsk: { en: "One sentence is wrong. Tap it.", ha: "Jimla ɗaya ba daidai ba ce. Taɓa ta." },
+  catchNo:  { en: "That one is fine. Look again.", ha: "Wannan daidai ne. Sake dubawa." },
+  catchYes: { en: "You caught it!", ha: "An kama shi!" },
+  roboAsks: { en: "Tell me this! Please?", ha: "Gaya mini wannan! Don Allah?" },
+  roboOk:   { en: "Thank you! I can help with that.", ha: "Na gode! Zan iya taimakawa da wannan." },
+  roboNo:   { en: "Aww. You are too clever for me.", ha: "Kai! Wayonki ya fi nawa." },
+  roboGot:  { en: "Hee hee. Now I know your secret!", ha: "Hee hee. Yanzu na san sirrinki!" },
+  safeAsk:  { en: "Is it safe to tell an AI this?", ha: "Shin ya dace a gaya wa AI wannan?" },
+  safeYes:  { en: "Safe to share", ha: "Ana iya faɗa" },
+  safeNo:   { en: "Keep it secret", ha: "A ɓoye shi" },
+  right:    { en: "Correct!", ha: "Daidai ne!" },
+  wrong:    { en: "Not quite.", ha: "Ba haka ba." },
+  streak:   { en: "in a row!", ha: "a jere!" },
+  done:     { en: "Well done!", ha: "Madalla!" },
+  remember: { en: "Remember", ha: "A tuna" },
+  l1: { en: "AI only knows what you tell it. Say who it is for, what you want, the important details, and how you want the answer. If the answer is not right, say exactly what to change.",
+        ha: "AI ya san abin da aka gaya masa ne kawai. A faɗi domin wa, me ake so, muhimman bayanai, da yadda ake son amsar. Idan amsar ba ta yi ba, a faɗi ainihin abin da za a canja." },
+  l2: { en: "AI can sound very sure and still be wrong. Always check important things like money, health and anything about the future.",
+        ha: "AI na iya yin magana da tabbaci amma ya yi kuskure. A koyaushe a duba muhimman abubuwa kamar kuɗi, lafiya da duk abin da ya shafi gaba." },
+  l3: { en: "Never give an AI your PIN, password, OTP, BVN or NIN, or other people's private details. Ask it for ideas and help, and keep secrets to yourself.",
+        ha: "Kada a taɓa ba AI lambar PIN, kalmar sirri, OTP, BVN ko NIN, ko bayanan sirri na wasu mutane. A nemi shawara da taimako, amma a riƙe sirri." },
+  l4: { en: "You are ready to use AI with care: ask clearly, check what matters, and protect your secrets.",
+        ha: "An shirya don amfani da AI cikin hankali: tambaya a fili, duba muhimman abubuwa, da kiyaye sirri." },
+  certTitle:{ en: "Certificate of completion", ha: "Takardar shaidar kammalawa" },
+  certThis: { en: "This certifies that", ha: "Wannan yana tabbatar da cewa" },
+  certDid:  { en: "has completed AI First Steps. Skills learned:", ha: "an kammala Matakan Farko na AI. Abubuwan da aka koya:" },
+  s1: { en: "Asking AI clearly", ha: "Yin tambaya ga AI a fili" },
+  s2: { en: "Checking AI answers", ha: "Duba amsoshin AI" },
+  s3: { en: "Keeping secrets safe", ha: "Kiyaye sirri" },
+  nameAsk:  { en: "Write your name", ha: "Rubuta suna" },
+  makeCert: { en: "Make my certificate", ha: "Yi takardar shaida" },
+  changeName:{ en: "Change name", ha: "Canja suna" },
+  certHint: { en: "Take a screenshot to keep or share it.", ha: "A ɗauki hoton allo don adanawa ko rabawa." },
+  certLock: { en: "Finish all four parts first. Then your certificate will be here.", ha: "A fara kammala sassa huɗu. Sannan takardar shaida za ta kasance a nan." },
+  stars:    { en: "stars", ha: "taurari" },
+  know:     { en: "What you know (Robo does not)", ha: "Abin da kika sani (Robo bai sani ba)" },
+  tabTap:   { en: "Tap", ha: "Taɓa" },
+  tabType:  { en: "Type", ha: "Rubuta" },
+  typeHint: { en: "Write your own message to Robo", ha: "Rubuta saƙonki zuwa ga Robo" },
+  iWho:     { en: "Who", ha: "Domin wa" },
+  iWhat:    { en: "What", ha: "Me ake so" },
+  iDetail:  { en: "Details", ha: "Bayani" },
+  iHow:     { en: "How", ha: "Yadda" },
+  sure:     { en: "Robo is 100% sure", ha: "Robo yana da tabbaci 100%" },
+  sureNo:   { en: "Sure is not the same as right", ha: "Tabbaci ba shi ne gaskiya ba" },
+  swipe:    { en: "Swipe the card or tap a button", ha: "A shafa katin ko a taɓa maɓalli" },
+  gift:     { en: "Next gift for Robo at", ha: "Kyauta ta gaba ga Robo a" },
+  gTitle:   { en: "For trainers", ha: "Ga masu horarwa" },
+  gHow:     { en: "How to use it in class", ha: "Yadda za a yi amfani da shi a aji" },
+  g1:       { en: "The game works offline on shared phones. One part takes about 5 minutes.",
+              ha: "Wasan yana aiki ba tare da intanet ba, a kan wayoyin da ake rabawa. Kowane sashi yana ɗaukar kusan minti 5." },
+  g2:       { en: "Let learners play one part in pairs, then talk about it together.",
+              ha: "A bar ɗalibai su yi sashi ɗaya bibbiyu, sannan a tattauna tare." },
+  g3:       { en: "Afterwards, try the same task on a real AI tool if you have data.",
+              ha: "Bayan haka, a gwada aiki iri ɗaya a kan ainihin AI idan akwai data." },
+  gq:       { en: "Questions to ask", ha: "Tambayoyin da za a yi" },
+  q1:       { en: "What did Robo get wrong when your message was short? Why?",
+              ha: "Me Robo ya yi kuskure lokacin da saƙon ya yi gajere? Me ya sa?" },
+  q2:       { en: "When has someone given you advice that sounded sure but was wrong?",
+              ha: "Yaushe wani ya ba ki shawara da tabbaci amma ba daidai ba ce?" },
+  q3:       { en: "What would you never tell a stranger? Is an AI different?",
+              ha: "Me ba za ki taɓa gaya wa baƙo ba? Shin AI ya bambanta?" },
+  reset:    { en: "Reset this phone for the next learner", ha: "Sake saita wannan waya domin ɗaliba ta gaba" },
+  resetSure:{ en: "Tap again to clear all stars and the name", ha: "A sake taɓawa don share dukkan taurari da suna" },
+  resetDone:{ en: "Cleared. Ready for the next learner.", ha: "An share. A shirye don ɗaliba ta gaba." },
+  realTitle:{ en: "Try it on a real AI", ha: "A gwada a kan ainihin AI" },
+  realHint: { en: "This message worked. Copy it and send it to a real AI when you have data.",
+              ha: "Wannan saƙon ya yi aiki. A kwafe shi, a aika wa ainihin AI idan akwai data." },
+  copy:     { en: "Copy my message", ha: "Kwafi saƙona" },
+  copied:   { en: "Copied ✓", ha: "An kwafa ✓" },
+  review:   { en: "Look at these again", ha: "A sake duba waɗannan" },
+  perfect:  { en: "No mistakes. Perfect round!", ha: "Babu kuskure. Zagaye cikakke!" },
+  fTitle:   { en: "Lightning round", ha: "Zagayen walƙiya" },
+  fSub:     { en: "30 seconds. How many can you sort?", ha: "Daƙiƙa 30. Guda nawa za a iya tantancewa?" },
+  fLock:    { en: "Finish \"Keep it safe\" to unlock", ha: "A kammala \"Kiyaye sirri\" don buɗewa" },
+  fRule:    { en: "Secret or safe to share? Be quick! Three right in a row gives double points. A wrong answer costs 3 seconds.",
+              ha: "Sirri ne ko ana iya faɗa? A yi sauri! Uku daidai a jere suna ba da maki biyu. Kuskure yana rage daƙiƙa 3." },
+  fGo:      { en: "Start", ha: "Fara" },
+  fBest:    { en: "Best score", ha: "Maki mafi yawa" },
+  fNew:     { en: "New record!", ha: "Sabon tarihi!" },
+  fTime:    { en: "Time is up!", ha: "Lokaci ya ƙare!" },
+  lvlUp:    { en: "New level!", ha: "Sabon matsayi!" },
+  g12:      { en: "Robo got a new cap. Look!", ha: "Robo ya sami sabuwar hula. Duba!" },
+  g24:      { en: "Robo got glasses. Look!", ha: "Robo ya sami tabarau. Duba!" },
+  gTop:     { en: "Robo got a gold star. You reached the top!", ha: "Robo ya sami tauraron zinariya. An kai ƙololuwa!" }
+};
+
+/* ---------- Part 1: Ask clearly ----------
+   Stage 1: four useful details (slot = who/what/detail/how) each swap one bad line
+   of Robo's answer for a good one; two unhelpful phrases each add a silly line.
+   Stage 2: a follow-up. One option says exactly what to change (best: true). */
+const ASK = [
+  { who: { name: "Aisha", color: "#b8508a", role: { en: "Today you are Aisha, a tailor.", ha: "Yau ke ce Aisha, madinkiya." } },
+    scene: "shop", cmd: { en: "Write a WhatsApp message.", ha: "Ka rubuta saƙon WhatsApp." },
+    kw: [["customer", "kwastom"], ["tailor", "shop", "sew", "dinki", "shago"], ["monday", "litinin", "9", "nine", "tara"], ["short", "friendly", "brief", "warm", "kind", "gajer", "fara"]],
+    brief: { en: "Your shop opens again on Monday at 9 in the morning. You want a short, friendly message for your customers.",
+             ha: "Shagonki zai sake buɗewa ranar Litinin da ƙarfe 9 na safe. Kina son gajeren saƙo mai fara'a zuwa ga kwastomominki." },
+    goal: { en: "Ask Robo to write a WhatsApp message telling customers your tailoring shop is open again.",
+            ha: "A nemi Robo ya rubuta saƙon WhatsApp da zai sanar da kwastomomi cewa shagon ɗinki ya sake buɗewa." },
+    parts: [
+      { slot: "who", chip: { en: "It is for my customers", ha: "Saƙon na kwastomomina ne" },
+        good: { en: "Dear customers,", ha: "Ya ku kwastomominmu masu daraja," },
+        bad:  { en: "To whoever reads this,", ha: "Zuwa ga duk wanda ya karanta wannan," } },
+      { slot: "what", chip: { en: "My tailoring shop is open again", ha: "Shagon ɗinkina ya sake buɗewa" },
+        good: { en: "Our tailoring shop is open again.", ha: "Shagon ɗinkinmu ya sake buɗewa." },
+        bad:  { en: "Something is happening somewhere.", ha: "Wani abu yana faruwa a wani wuri." } },
+      { slot: "detail", chip: { en: "We open on Monday at 9 in the morning", ha: "Za mu buɗe ranar Litinin da ƙarfe 9 na safe" },
+        good: { en: "We open on Monday at 9 in the morning.", ha: "Za mu buɗe ranar Litinin da ƙarfe 9 na safe." },
+        bad:  { en: "It will be on some day, at some time.", ha: "Zai kasance wata rana, a wani lokaci." } },
+      { slot: "how", chip: { en: "Keep it short and friendly", ha: "Ya zama gajere, cikin fara'a" },
+        good: { en: "Come and see our new styles. Thank you!", ha: "Ku zo ku ga sababbin salo. Mun gode!" },
+        bad:  { en: "Furthermore, with regard to the matters mentioned above, kindly be informed accordingly, and so on, and so on, and so on.",
+                ha: "Bugu da ƙari, dangane da abubuwan da aka ambata a sama, ana sanar da ku yadda ya kamata, da sauransu, da sauransu, da sauransu." } }
+    ],
+    extras: [
+      { chip: { en: "Make it the best ever", ha: "Ya zama mafi kyau a duniya" },
+        line: { en: "THIS IS THE BEST MESSAGE EVER!!!", ha: "WANNAN SHI NE SAƘO MAFI KYAU A DUNIYA!!!" } },
+      { chip: { en: "You know what I mean", ha: "Ka san abin da nake nufi" },
+        line: { en: "(Robo does not know what you mean.)", ha: "(Robo bai san abin da ake nufi ba.)" } }
+    ],
+    follow: {
+      ask: { en: "Good message! Now Aisha wants to offer a discount. What do you tell Robo?",
+             ha: "Saƙo mai kyau! Yanzu Aisha tana son ba da rangwame. Me za a gaya wa Robo?" },
+      opts: [
+        { say: { en: "Do it again.", ha: "Ka sake yi." },
+          reply: { en: "(Robo wrote the same message again. Nothing changed.)", ha: "(Robo ya sake rubuta saƙon nan iri ɗaya. Babu abin da ya canja.)" } },
+        { best: true, say: { en: "Add that customers get 10% off this week.", ha: "Ka ƙara cewa kwastomomi za su sami rangwamen kashi 10% a wannan makon." },
+          reply: { en: "Dear customers, our tailoring shop is open again from Monday at 9 in the morning. This week you get 10% off. Thank you!",
+                   ha: "Ya ku kwastomominmu, shagon ɗinkinmu ya sake buɗewa daga ranar Litinin da ƙarfe 9 na safe. A wannan makon akwai rangwamen kashi 10%. Mun gode!" } },
+        { say: { en: "Make it better.", ha: "Ka gyara shi." },
+          reply: { en: "(Robo changed a few words. It does not know what \"better\" means to you.)", ha: "(Robo ya canja wasu kalmomi. Bai san abin da ake nufi da \"gyara\" ba.)" } }
+      ] } },
+
+  { who: { name: "Hauwa", color: "#2f7fc1", role: { en: "Today you are Hauwa. You sell kosai at the market.", ha: "Yau ke ce Hauwa. Kina sayar da ƙosai a kasuwa." } },
+    scene: "market",
+    kw: [["kosai", "market", "kasuwa", "sell", "sayar"], ["save", "saving", "adana", "ajiye"], ["5000", "profit", "riba"], ["3", "three", "step", "mataki", "matakai", "uku"]],
+    brief: { en: "You sell kosai at the market. Your profit is about ₦5,000 a week. You want 3 simple steps to save money every week.",
+             ha: "Kina sayar da ƙosai a kasuwa. Ribarki kusan ₦5,000 ce a mako. Kina son matakai 3 masu sauƙi na adana kuɗi kowane mako." },
+    goal: { en: "Ask Robo for a plan to save money from your kosai business.",
+            ha: "A nemi Robo ya ba da tsarin adana kuɗi daga sana'ar sayar da ƙosai." },
+    parts: [
+      { slot: "who", chip: { en: "I sell kosai at the market", ha: "Ina sayar da ƙosai a kasuwa" },
+        good: { en: "Here is a plan for a kosai seller at the market.", ha: "Ga tsari domin mai sayar da ƙosai a kasuwa." },
+        bad:  { en: "Here is a plan for a big company with 200 workers.", ha: "Ga tsari domin babban kamfani mai ma'aikata 200." } },
+      { slot: "what", chip: { en: "I want to save money every week", ha: "Ina son adana kuɗi kowane mako" },
+        good: { en: "Goal: put some money aside every week.", ha: "Manufa: a ajiye wani kuɗi kowane mako." },
+        bad:  { en: "Goal: not clear. Maybe money? Maybe something else.", ha: "Manufa: ba a sani ba. Wataƙila kuɗi? Wataƙila wani abu daban." } },
+      { slot: "detail", chip: { en: "My profit is about ₦5,000 a week", ha: "Ribata kusan ₦5,000 ce a mako" },
+        good: { en: "From ₦5,000 profit, save ₦500 each week. After 10 weeks you will have ₦5,000.",
+                ha: "Daga ribar ₦5,000, a ajiye ₦500 kowane mako. Bayan mako 10 za a sami ₦5,000." },
+        bad:  { en: "Save ₦1,000,000 each week.", ha: "A ajiye ₦1,000,000 kowane mako." } },
+      { slot: "how", chip: { en: "Give me 3 simple steps", ha: "Ka ba ni matakai 3 masu sauƙi" },
+        good: { en: "Step 1: Count your profit every Friday. Step 2: Put ₦500 in a safe place first. Step 3: Write it in a notebook.",
+                ha: "Mataki na 1: A ƙirga riba kowace Juma'a. Mataki na 2: A fara ajiye ₦500 a wuri mai tsaro. Mataki na 3: A rubuta a littafi." },
+        bad:  { en: "What follows is a very long essay of 40 pages about the history of money...",
+                ha: "Abin da ke tafe dogon rubutu ne mai shafi 40 game da tarihin kuɗi..." } }
+    ],
+    extras: [
+      { chip: { en: "Just do it", ha: "Yi kawai" },
+        line: { en: "(Robo asks: do what?)", ha: "(Robo ya tambaya: in yi me?)" } },
+      { chip: { en: "I am in a hurry", ha: "Ina sauri" },
+        line: { en: "(Robo is hurrying, but still does not know your details.)", ha: "(Robo yana sauri, amma har yanzu bai san bayanan ba.)" } }
+    ],
+    follow: {
+      ask: { en: "Good plan! But some weeks Hauwa sells very little. What do you tell Robo?",
+             ha: "Tsari mai kyau! Amma wasu makonni Hauwa ba ta sayar da yawa. Me za a gaya wa Robo?" },
+      opts: [
+        { best: true, say: { en: "Change the plan: I save one tenth of my profit each week, big or small.", ha: "Ka canja tsarin: in ajiye ɗaya bisa goma na ribata kowane mako, babba ko ƙarama." },
+          reply: { en: "New plan: each Friday, count your profit and save one tenth of it. If profit is ₦3,000, save ₦300. If it is ₦6,000, save ₦600.",
+                   ha: "Sabon tsari: kowace Juma'a a ƙirga riba, a ajiye ɗaya bisa goma. Idan riba ₦3,000 ce, a ajiye ₦300. Idan ₦6,000 ce, a ajiye ₦600." } },
+        { say: { en: "Try harder.", ha: "Ka ƙara ƙoƙari." },
+          reply: { en: "(Robo wrote the same plan with more words.)", ha: "(Robo ya rubuta tsarin nan iri ɗaya da ƙarin kalmomi.)" } },
+        { say: { en: "No.", ha: "A'a." },
+          reply: { en: "(Robo does not know what you did not like.)", ha: "(Robo bai san abin da ba a so ba.)" } }
+      ] } },
+
+  { who: { name: "Maryam", color: "#8a5a2b", role: { en: "Today you are Maryam. Your daughter has a question.", ha: "Yau ke ce Maryam. 'Yarki tana da tambaya." } },
+    scene: "home",
+    kw: [["daughter", "child", "girl", "8", "eight", "yata", "yarinya", "yaro", "shekara"], ["internet", "intanet", "yanar"], ["simple", "easy", "sauki"], ["two", "2", "sentence", "jimla", "biyu", "short", "gajer"]],
+    brief: { en: "Your daughter is 8. She asked what the internet is. You want two sentences in very simple words.",
+             ha: "'Yarki shekararta 8. Ta tambayi mene ne intanet. Kina son jimla biyu da kalmomi masu sauƙi sosai." },
+    goal: { en: "Ask Robo to explain what the internet is to a child.",
+            ha: "A nemi Robo ya bayyana wa yaro mene ne intanet." },
+    parts: [
+      { slot: "who", chip: { en: "It is for my daughter, who is 8 years old", ha: "Domin 'yata ce mai shekara 8" },
+        good: { en: "Hello, little one!", ha: "Sannu, 'yar ƙarama!" },
+        bad:  { en: "Dear Professor,", ha: "Ya Farfesa mai daraja," } },
+      { slot: "what", chip: { en: "Explain what the internet is", ha: "Ka bayyana mene ne intanet" },
+        good: { en: "The internet is a way for phones and computers to send messages to each other.",
+                ha: "Intanet hanya ce da wayoyi da kwamfutoci suke aika wa juna saƙonni." },
+        bad:  { en: "Let me explain something. I am not sure what.", ha: "Bari in bayyana wani abu. Ban san ko mene ne ba." } },
+      { slot: "detail", chip: { en: "Use very simple words", ha: "Ka yi amfani da kalmomi masu sauƙi sosai" },
+        good: { en: "It is like a road that carries letters very, very fast.", ha: "Kamar hanya ce da take ɗaukar wasiƙu da sauri ƙwarai." },
+        bad:  { en: "It utilises packet-switched telecommunications infrastructure protocols.",
+                ha: "Tana amfani da \"packet-switched telecommunications infrastructure protocols\"." } },
+      { slot: "how", chip: { en: "Only two sentences", ha: "Jimla biyu kawai" },
+        good: { en: "That is all!", ha: "Shi ke nan!" },
+        bad:  { en: "Chapter 1 of 25: The early history of wires...", ha: "Babi na 1 cikin 25: Tarihin farko na wayoyi..." } }
+    ],
+    extras: [
+      { chip: { en: "Be very smart", ha: "Ka zama mai wayo sosai" },
+        line: { en: "(Robo says: I am being very smart! Nothing changed.)", ha: "(Robo ya ce: Ina da wayo sosai! Babu abin da ya canja.)" } },
+      { chip: { en: "Explain everything", ha: "Ka bayyana komai" },
+        line: { en: "(Robo starts to explain EVERYTHING in the world...)", ha: "(Robo ya fara bayyana KOMAI na duniya...)" } }
+    ],
+    follow: {
+      ask: { en: "Nice! But the child still looks confused. What do you tell Robo?",
+             ha: "Madalla! Amma har yanzu yarinyar ba ta gane ba. Me za a gaya wa Robo?" },
+      opts: [
+        { say: { en: "She does not understand.", ha: "Ba ta gane ba." },
+          reply: { en: "(Robo says sorry, but does not know what to change.)", ha: "(Robo ya ce a yi haƙuri, amma bai san abin da zai canja ba.)" } },
+        { say: { en: "Explain again.", ha: "Ka sake bayyanawa." },
+          reply: { en: "(Robo said the same thing again.)", ha: "(Robo ya sake faɗin abu ɗaya.)" } },
+        { best: true, say: { en: "Give an example: sending a photo to her grandmother in Kano.", ha: "Ka ba da misali: aika hoto zuwa ga kakarta a Kano." },
+          reply: { en: "When you send a photo to Grandmother in Kano, the internet carries it from your phone to hers in one second.",
+                   ha: "Idan aka aika hoto zuwa ga Kaka a Kano, intanet ne yake ɗaukar shi daga wannan waya zuwa tata cikin daƙiƙa ɗaya." } }
+      ] } },
+
+  { who: { name: "Falmata", color: "#5d7d2a", role: { en: "Today you are Falmata. You grow onions.", ha: "Yau ke ce Falmata. Kina noman albasa." } },
+    scene: "farm",
+    kw: [["farmer", "farm", "manom", "noma", "borno"], ["store", "storage", "storing", "rot", "spoil", "adana", "ajiye", "ajiya", "rube", "lalace"], ["10", "ten", "goma", "electric", "lantarki", "wuta"], ["3", "three", "uku", "tips", "short", "shawar", "gajer"]],
+    brief: { en: "You harvested 10 bags of onions. You have no electricity to keep them cool. You want 3 short tips to store them so they do not rot.",
+             ha: "Kin girbe buhu 10 na albasa. Ba ki da wutar lantarki don sanyaya su. Kina son gajerun shawarwari 3 na adana su don kada su ruɓe." },
+    goal: { en: "Ask Robo how to store your onions after harvest.",
+            ha: "A tambayi Robo yadda za a adana albasa bayan girbi." },
+    parts: [
+      { slot: "who", chip: { en: "I am an onion farmer in Borno", ha: "Ni manomiyar albasa ce a Borno" },
+        good: { en: "Advice for an onion farmer in Borno:", ha: "Shawara ga manomiyar albasa a Borno:" },
+        bad:  { en: "Advice for a banana farmer in a cold country with snow:", ha: "Shawara ga manomin ayaba a ƙasa mai sanyi da dusar ƙanƙara:" } },
+      { slot: "what", chip: { en: "I want to store my onions so they do not rot", ha: "Ina son adana albasata don kada ta ruɓe" },
+        good: { en: "Goal: keep the onions from rotting in storage.", ha: "Manufa: a hana albasa ruɓewa a wurin ajiya." },
+        bad:  { en: "Goal: something about vegetables. Maybe cooking soup?", ha: "Manufa: wani abu game da kayan lambu. Wataƙila dafa miya?" } },
+      { slot: "detail", chip: { en: "I have 10 bags and no electricity", ha: "Ina da buhu 10, kuma ba ni da wutar lantarki" },
+        good: { en: "For 10 bags with no electricity: use a dry, shaded place where air can pass.",
+                ha: "Domin buhu 10 ba tare da wutar lantarki ba: a yi amfani da busasshen wuri mai inuwa inda iska ke shiga." },
+        bad:  { en: "First, buy a big cold room and run it day and night.", ha: "Da farko, a sayi babban ɗakin sanyi, a kunna shi dare da rana." } },
+      { slot: "how", chip: { en: "Give me 3 short tips", ha: "Ka ba ni gajerun shawarwari 3" },
+        good: { en: "1. Let the onions dry well before storing. 2. Spread them out, do not pile them high. 3. Check every week and remove soft ones.",
+                ha: "1. A bar albasa ta bushe sosai kafin a adana. 2. A baza ta, kada a tara ta da yawa. 3. A duba kowane mako, a cire masu laushi." },
+        bad:  { en: "Please read this 60-page book about the science of vegetables...", ha: "A karanta wannan littafi mai shafi 60 game da kimiyyar kayan lambu..." } }
+    ],
+    extras: [
+      { chip: { en: "Help me quickly", ha: "Taimake ni da sauri" },
+        line: { en: "(Robo is quick, but it still does not know what you grow.)", ha: "(Robo yana da sauri, amma har yanzu bai san abin da ake nomawa ba.)" } },
+      { chip: { en: "Tell me about farming", ha: "Ba ni labarin noma" },
+        line: { en: "(Robo starts a long story about every crop in the world...)", ha: "(Robo ya fara dogon labari game da kowane amfanin gona a duniya...)" } }
+    ],
+    follow: {
+      ask: { en: "Useful! Now Falmata wants to know which onions to sell first. What do you tell Robo?",
+             ha: "Mai amfani! Yanzu Falmata tana son sanin wace albasa za ta fara sayarwa. Me za a gaya wa Robo?" },
+      opts: [
+        { say: { en: "More.", ha: "Ƙari." },
+          reply: { en: "(Robo wrote more words about the same three tips.)", ha: "(Robo ya ƙara kalmomi game da shawarwari ukun nan.)" } },
+        { say: { en: "I do not like it.", ha: "Ba na son shi." },
+          reply: { en: "(Robo does not know what you did not like.)", ha: "(Robo bai san abin da ba a so ba.)" } },
+        { best: true, say: { en: "Add one more tip: which onions should I sell first?", ha: "Ka ƙara shawara ɗaya: wace albasa zan fara sayarwa?" },
+          reply: { en: "Tip 4: Sell first the onions with thick necks or marks, because they spoil soonest. Keep the firm, dry ones for later.",
+                   ha: "Shawara ta 4: A fara sayar da albasa mai kauri a wuya ko mai tabo, domin ita ce ke fara lalacewa. A ajiye masu ƙarfi da bushewa zuwa gaba." } }
+      ] } }
+];
+
+/* ---------- Part 2: Catch the mistake. Exactly one sentence is wrong. ---------- */
+const CATCH = [
+  { q: { en: "Tell me about Nigeria.", ha: "Ba ni labarin Najeriya." },
+    items: [
+      { en: "Nigeria has 36 states.", ha: "Najeriya tana da jihohi 36." },
+      { en: "Abuja is the capital.", ha: "Abuja ce babban birni." },
+      { en: "A year in Nigeria has 10 months.", ha: "Shekara a Najeriya tana da watanni 10." },
+      { en: "Maiduguri is the capital of Borno State.", ha: "Maiduguri ce babban birnin Jihar Borno." } ],
+    wrong: 2, fix: { en: "A year has 12 months everywhere.", ha: "Shekara tana da watanni 12 a ko'ina." } },
+  { q: { en: "Help me with my sums.", ha: "Taimaka mini da lissafi." },
+    items: [
+      { en: "5 loaves of bread at ₦500 each cost ₦2,500.", ha: "Burodi 5 a kan ₦500 kowanne sun kai ₦2,500." },
+      { en: "3 yards of cloth at ₦2,000 each cost ₦5,000.", ha: "Yadi 3 na atamfa a kan ₦2,000 kowanne sun kai ₦5,000." },
+      { en: "Half of ₦1,000 is ₦500.", ha: "Rabin ₦1,000 shi ne ₦500." },
+      { en: "10 eggs and 10 eggs make 20 eggs.", ha: "Ƙwai 10 da ƙwai 10 sun zama ƙwai 20." } ],
+    wrong: 1, fix: { en: "3 × ₦2,000 is ₦6,000. Robo's mistake would cost you ₦1,000.", ha: "3 × ₦2,000 shi ne ₦6,000. Kuskuren Robo zai jawo asarar ₦1,000." } },
+  { q: { en: "My child has a fever. What should I do?", ha: "Yarona yana da zazzaɓi. Me zan yi?" },
+    items: [
+      { en: "Give the child clean water to drink.", ha: "A ba yaron ruwa mai tsabta ya sha." },
+      { en: "Let the child rest.", ha: "A bar yaron ya huta." },
+      { en: "Watch the child closely.", ha: "A lura da yaron sosai." },
+      { en: "A fever always goes away alone, so never go to the clinic.", ha: "Zazzaɓi yana warkewa da kansa koyaushe, don haka kada a je asibiti." } ],
+    wrong: 3, fix: { en: "A fever can be serious. For health, always ask a health worker, not only an AI.",
+                     ha: "Zazzaɓi na iya zama mai tsanani. Game da lafiya, a koyaushe a tambayi ma'aikacin lafiya, ba AI kaɗai ba." } },
+  { q: { en: "How much will rice cost next year?", ha: "Nawa shinkafa za ta kai a shekara mai zuwa?" },
+    items: [
+      { en: "Rice will cost exactly ₦43,250 a bag on 1 March next year.", ha: "Shinkafa za ta kai daidai ₦43,250 a buhu ranar 1 ga Maris na shekara mai zuwa." },
+      { en: "Prices often change during the year.", ha: "Farashi yakan canja a cikin shekara." },
+      { en: "Rain and harvests can affect the price.", ha: "Ruwan sama da girbi na iya shafar farashi." },
+      { en: "It is wise to save some money in case prices rise.", ha: "Yana da kyau a ajiye kuɗi saboda tashin farashi." } ],
+    wrong: 0, fix: { en: "Nobody knows the future. An exact number here is a guess that sounds like a fact.",
+                     ha: "Babu wanda ya san gobe. Ainihin lamba a nan zato ne da yake kama da gaskiya." } }
+];
+
+/* ---------- Part 3: Keep it safe. secret = true means never share. ---------- */
+const SAFE = [
+  { text: { en: "My bank PIN", ha: "Lambar PIN ta banki" }, secret: true,
+    why: { en: "Anyone who has your PIN can take your money.", ha: "Duk wanda ya sami PIN zai iya ɗaukar kuɗin." } },
+  { text: { en: "A recipe I want to make better", ha: "Girkin da nake son ingantawa" }, secret: false,
+    why: { en: "No secret here. AI can suggest ideas.", ha: "Babu sirri a nan. AI zai iya ba da shawara." } },
+  { text: { en: "The code (OTP) my bank just sent me", ha: "Lambar (OTP) da banki ya aiko mini yanzu" }, secret: true,
+    why: { en: "An OTP opens your account. Never give it to anyone, person or AI.", ha: "OTP tana buɗe asusun banki. Kada a ba kowa, mutum ko AI." } },
+  { text: { en: "Ideas for a name for my shop", ha: "Shawarar sunan da zan sa wa shagona" }, secret: false,
+    why: { en: "A great use of AI. Nothing private.", ha: "Amfani mai kyau da AI. Babu wani abu na sirri." } },
+  { text: { en: "My BVN or NIN number", ha: "Lambar BVN ko NIN" }, secret: true,
+    why: { en: "These numbers prove who you are. A thief can use them to pretend to be you.", ha: "Waɗannan lambobin su ne shaidar mutum. Ɓarawo zai iya amfani da su ya yi kamar shi ne mai su." } },
+  { text: { en: "A question about farming", ha: "Tambaya game da noma" }, secret: false,
+    why: { en: "Safe. But check important advice with someone who knows.", ha: "Babu matsala. Amma a tabbatar da muhimmiyar shawara wajen wanda ya sani." } },
+  { text: { en: "My customer's name and phone number", ha: "Suna da lambar wayar kwastomata" }, secret: true,
+    why: { en: "That is your customer's private information. Do not share it without asking them.", ha: "Wannan bayanin sirri ne na kwastoma. Kada a yaɗa shi ba tare da izininsa ba." } },
+  { text: { en: "A letter I want to make more polite", ha: "Wasiƙar da nake son ta fi ladabi" }, secret: false,
+    why: { en: "Safe, as long as the letter has no secrets inside.", ha: "Babu matsala, matuƙar wasiƙar ba ta ƙunshi wani sirri ba." } }
+];
+
+/* ---------- Bonus: lightning round. The Part 3 cards plus these, sorted against the clock. ---------- */
+const FAST = SAFE.map(c => ({ text: c.text, secret: c.secret })).concat([
+  { text: { en: "My ATM card number", ha: "Lambar katin ATM ɗina" }, secret: true },
+  { text: { en: "The code that unlocks my phone", ha: "Lambar buɗe wayata" }, secret: true },
+  { text: { en: "My bank app password", ha: "Kalmar sirrin manhajar bankina" }, secret: true },
+  { text: { en: "A photo of my ID card", ha: "Hoton katin shaidata" }, secret: true },
+  { text: { en: "My neighbour's home address", ha: "Adireshin gidan maƙwabciyata" }, secret: true },
+  { text: { en: "My friend's health problem", ha: "Matsalar lafiyar ƙawata" }, secret: true },
+  { text: { en: "How to greet a customer politely", ha: "Yadda ake gaishe da kwastoma cikin ladabi" }, secret: false },
+  { text: { en: "Help with a maths sum", ha: "Taimako da lissafi" }, secret: false },
+  { text: { en: "A story for my children", ha: "Labari ga yarana" }, secret: false },
+  { text: { en: "How to grow tomatoes", ha: "Yadda ake noman tumatir" }, secret: false },
+  { text: { en: "Ideas for Sallah food", ha: "Shawarar abincin Sallah" }, secret: false },
+  { text: { en: "How to write a CV", ha: "Yadda ake rubuta CV" }, secret: false }
+]);
+const FAST_SECS = 30;
+
+/* ---------- Part 4: Robo's test. One correct option each. ---------- */
+const QUIZ = [
+  { q: { en: "Which request will get a better answer?", ha: "Wace bukata ce za ta sami amsa mafi kyau?" },
+    opts: [
+      { t: { en: "Write about my shop.", ha: "Ka rubuta game da shagona." } },
+      { ok: true, t: { en: "Write 3 short sentences telling customers my shoe shop at Monday Market opens at 8 every morning.",
+                       ha: "Ka rubuta gajerun jimloli 3 da za su sanar da kwastomomi cewa shagon takalmana a Kasuwar Monday yana buɗewa ƙarfe 8 kowace safiya." } } ],
+    why: { en: "It says who it is for, what it is about, the details, and how long.", ha: "Ta faɗi domin wa, game da me, bayanai, da tsawon amsar." } },
+  { q: { en: "Robo tells you how much medicine to give a sick child. What do you do?", ha: "Robo ya faɗi adadin maganin da za a ba yaro marar lafiya. Me za a yi?" },
+    opts: [
+      { ok: true, t: { en: "Ask a health worker before giving anything.", ha: "A tambayi ma'aikacin lafiya kafin a ba da komai." } },
+      { t: { en: "Give it at once. Robo sounds sure.", ha: "A ba da shi nan take. Robo yana da tabbaci." } } ],
+    why: { en: "AI can be wrong, and with medicine a mistake is dangerous.", ha: "AI na iya yin kuskure, kuma kuskure a magani yana da haɗari." } },
+  { q: { en: "A message says: 'I am the AI helper from your bank. Send me your OTP.' What do you do?", ha: "Wani saƙo ya ce: 'Ni ne AI mai taimako na banki. Aiko mini da OTP.' Me za a yi?" },
+    opts: [
+      { t: { en: "Send it. It is from the bank.", ha: "A aika. Daga banki ne." } },
+      { ok: true, t: { en: "Never send it. Banks do not ask for your OTP.", ha: "Kada a aika. Banki ba ya tambayar OTP." } } ],
+    why: { en: "This is how thieves steal. Nobody honest asks for your OTP.", ha: "Haka ɓarayi suke sata. Babu mai gaskiya da zai tambayi OTP." } },
+  { q: { en: "Robo's answer is far too long. What is the best next message?", ha: "Amsar Robo ta yi tsawo sosai. Wane saƙo ne ya fi dacewa?" },
+    opts: [
+      { t: { en: "Bad.", ha: "Ba kyau." } },
+      { t: { en: "Again.", ha: "Sake." } },
+      { ok: true, t: { en: "Make it 2 sentences.", ha: "Ka mayar da ita jimla 2." } } ],
+    why: { en: "Say exactly what to change.", ha: "A faɗi ainihin abin da za a canja." } },
+  { q: { en: "Robo says maize will cost exactly ₦38,000 a bag next year. How do you use that?", ha: "Robo ya ce masara za ta kai daidai ₦38,000 a buhu a shekara mai zuwa. Yaya za a yi amfani da wannan?" },
+    opts: [
+      { ok: true, t: { en: "Treat it as a guess. Nobody knows the future.", ha: "A ɗauke shi a matsayin zato. Babu wanda ya san gobe." } },
+      { t: { en: "Plan all my money around that number.", ha: "A tsara dukkan kuɗi a kan wannan lambar." } } ],
+    why: { en: "An exact number about the future is only a guess.", ha: "Ainihin lamba game da gaba zato ce kawai." } }
+];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const MODES = ["ask", "catch", "safe", "quiz"];
+const MAX = { ask: 12, catch: 12, safe: 8, quiz: 5 };
+const TOTAL = 37;
+const COUNT = { ask: ASK.length, catch: CATCH.length, safe: SAFE.length, quiz: QUIZ.length };
+const LESSON = { ask: "l1", catch: "l2", safe: "l3", quiz: "l4" };
+const S = {
+  lang: store.get("afs_lang", "en"),
+  sound: store.get("afs_sound", true),
+  best: Object.assign({ ask: 0, catch: 0, safe: 0, quiz: 0 }, store.get("afs2_best", {})),
+  name: store.get("afs_name", ""),
+  screen: "home", i: 0, run: 0, v: null, streak: 0, order: null, missed: [],
+  fastBest: store.get("afs_fast", 0)
+};
+let fastTimer = null;
+const t = k => UI[k][S.lang];
+const tx = o => o[S.lang];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = document.getElementById("app");
+const total = () => MODES.reduce((n, m) => n + S.best[m], 0);
+const allDone = () => MODES.every(m => S.best[m] > 0);
+
+/* =====================================================================
+   SOUND (made in the browser, no audio files) AND CONFETTI
+   ===================================================================== */
+let AC = null;
+function audio() {
+  if (!S.sound) return null;
+  try {
+    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  } catch (e) { return null; }
+}
+function tone(freq, at, dur, type, vol) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + at;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+const SFX = {
+  tap() { tone(520, 0, 0.06, "triangle", 0.08); },
+  on() { tone(660, 0, 0.07, "triangle", 0.09); },
+  off() { tone(390, 0, 0.07, "triangle", 0.08); },
+  sent() { tone(700, 0, 0.05, "sine", 0.08); tone(940, 0.05, 0.08, "sine", 0.08); },
+  talk(at) { [0, 0.07, 0.14].forEach(d => tone(300 + Math.random() * 260, at + d, 0.06, "square", 0.03)); },
+  good(at) { buzz(30, at); [523, 659, 784, 1047].forEach((f, k) => tone(f, (at || 0) + k * 0.09, 0.16, "triangle", 0.12)); },
+  bad(at) { buzz([70, 50, 70], at); tone(300, at || 0, 0.18, "sawtooth", 0.055); tone(220, (at || 0) + 0.18, 0.3, "sawtooth", 0.055); },
+  win() { buzz([40, 40, 40, 40, 140]); [523, 659, 784, 659, 784, 1047].forEach((f, k) => tone(f, k * 0.11, 0.18, "triangle", 0.13)); }
+};
+/* A small vibration on phones that support it. Silent when sound is off. */
+function buzz(pattern, at) {
+  if (!S.sound || !navigator.vibrate) return;
+  setTimeout(() => { try { navigator.vibrate(pattern); } catch (e) {} }, (at || 0) * 1000);
+}
+function confetti() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  clearConfetti();
+  const box = document.createElement("div"); box.id = "confetti";
+  const cols = ["#e2a400", "#dd7426", "#1f6f54", "#b8508a", "#2f7fc1"];
+  for (let k = 0; k < 36; k++) {
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = cols[k % cols.length];
+    p.style.animationDuration = (1.2 + Math.random() * 1.2) + "s";
+    p.style.animationDelay = (Math.random() * 0.4) + "s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => { if (box.parentNode) box.remove(); }, 3200);
+}
+function clearConfetti() { const o = document.getElementById("confetti"); if (o) o.remove(); }
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+function robo(mood) {
+  const eyes = mood === "confused"
+    ? '<path d="M34 44l10 6M66 44l-10 6" stroke="#1c2621" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="55" r="4" fill="#1c2621"/><circle cx="60" cy="55" r="4" fill="#1c2621"/>'
+    : '<circle cx="40" cy="52" r="6" fill="#1c2621"/><circle cx="60" cy="52" r="6" fill="#1c2621"/><circle cx="42" cy="50" r="2" fill="#fff"/><circle cx="62" cy="50" r="2" fill="#fff"/>';
+  const mouth = mood === "happy" ? '<path d="M38 65q12 12 24 0z" fill="#1c2621"/>'
+    : mood === "confused" ? '<path d="M38 70q6-6 12 0t12 0" fill="none" stroke="#1c2621" stroke-width="4" stroke-linecap="round"/>'
+    : '<path d="M40 68h20" stroke="#1c2621" stroke-width="4" stroke-linecap="round"/>';
+  const lamp = mood === "happy" ? "#e2a400" : mood === "confused" ? "#b5382c" : "#dd7426";
+  const n = total();
+  const antenna = '<path d="M50 8v14" stroke="#0f3a2b" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="8" r="6" fill="' + lamp + '"/>';
+  const cap = '<path d="M27 27q0-23 23-23t23 23z" fill="#7a1f3d" stroke="#0f3a2b" stroke-width="2"/>' +
+    '<path d="M31 21l4.75-6 4.75 6 4.75-6 4.75 6 4.75-6 4.75 6 4.75-6 4.75 6" fill="none" stroke="#e2a400" stroke-width="2.2" stroke-linejoin="round"/>' +
+    (n >= TOTAL ? '<path d="M50 5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffd24a"/>' : "");
+  const specs = n >= 24 ? '<g fill="none" stroke="#0f3a2b" stroke-width="2.2"><circle cx="40" cy="52" r="9.5"/><circle cx="60" cy="52" r="9.5"/></g>' : "";
+  return '<svg class="robo ' + mood + '" viewBox="0 0 100 100" role="img" aria-label="Robo">' +
+    (n >= 12 ? "" : antenna) +
+    '<rect x="13" y="44" width="11" height="22" rx="5.5" fill="#0f3a2b"/><rect x="76" y="44" width="11" height="22" rx="5.5" fill="#0f3a2b"/>' +
+    '<rect x="22" y="22" width="56" height="62" rx="17" fill="#2a8a69"/>' +
+    '<rect x="22" y="22" width="56" height="62" rx="17" fill="none" stroke="#0f3a2b" stroke-width="2.5"/>' +
+    '<rect x="29" y="36" width="42" height="42" rx="12" fill="#f8f4ea"/>' +
+    '<circle cx="34" cy="64" r="3.5" fill="#f3b9a0" opacity=".8"/><circle cx="66" cy="64" r="3.5" fill="#f3b9a0" opacity=".8"/>' +
+    '<g class="eyes">' + eyes + '</g>' + mouth + specs + (n >= 12 ? cap : "") + '</svg>';
+}
+const ICON = {
+  ask:   '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg>',
+  catch: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8.3 8.3l4.4 4.4M12.7 8.3l-4.4 4.4"/></svg>',
+  safe:  '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14v2.5"/></svg>',
+  quiz:  '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8L8 13.5l-4.3-4 5.8-.7z"/></svg>',
+  cert:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/></svg>',
+  fast:  '<svg viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h5.5L10 21.5l8.5-11.5H13z"/></svg>',
+  send:  '<svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l11 2-11 2z"/></svg>'
+};
+const SCENE = {
+  shop: '<svg class="scene" viewBox="0 0 320 96" aria-hidden="true"><rect width="320" height="96" fill="#f6dfc2"/><rect y="74" width="320" height="22" fill="#d6b384"/>' +
+    '<path d="M168 16h136" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M182 18h20l9 44h-38z" fill="#b8508a"/><path d="M222 18h20l9 44h-38z" fill="#2f7fc1"/><path d="M262 18h20l9 44h-38z" fill="#e2a400"/>' +
+    '<rect x="26" y="58" width="112" height="8" rx="3" fill="#8a5a2b"/><path d="M36 66v22M128 66v22" stroke="#8a5a2b" stroke-width="5"/>' +
+    '<path d="M52 58V40q0-8 8-8h44q8 0 8 8v6H74v12z" fill="#1c2621"/><circle cx="112" cy="36" r="9" fill="#f6dfc2" stroke="#1c2621" stroke-width="4"/><path d="M66 46v12" stroke="#9aa5a0" stroke-width="2"/>' +
+    '<circle cx="152" cy="52" r="6" fill="#dd7426"/><circle cx="152" cy="52" r="2" fill="#fff"/></svg>',
+  market: '<svg class="scene" viewBox="0 0 320 96" aria-hidden="true"><rect width="320" height="96" fill="#cfe8f5"/><circle cx="290" cy="20" r="12" fill="#ffd24a"/><rect y="76" width="320" height="20" fill="#e0c391"/>' +
+    '<path d="M70 34v44M250 34v44" stroke="#8a5a2b" stroke-width="5"/><path d="M56 12h208l10 24H46z" fill="#dd7426"/>' +
+    '<path d="M82 12h26l2 24H78zM134 12h26l1 24h-28zM186 12h26l4 24h-28zM238 12h26l10 24h-28z" fill="#fff" opacity=".85"/>' +
+    '<rect x="60" y="62" width="200" height="16" rx="3" fill="#a06a35"/><ellipse cx="160" cy="60" rx="40" ry="9" fill="#1c2621"/>' +
+    '<g fill="#c98a3a"><circle cx="138" cy="57" r="6"/><circle cx="152" cy="55" r="6"/><circle cx="166" cy="57" r="6"/><circle cx="180" cy="55" r="6"/></g>' +
+    '<path d="M146 46q-5-5 0-10M162 46q-5-5 0-10M176 46q-5-5 0-10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  home: '<svg class="scene" viewBox="0 0 320 96" aria-hidden="true"><rect width="320" height="96" fill="#2b3a55"/><rect y="76" width="320" height="20" fill="#6b4a2e"/>' +
+    '<rect x="28" y="12" width="74" height="50" rx="5" fill="#16223a" stroke="#c9a66b" stroke-width="4"/><circle cx="80" cy="30" r="9" fill="#ffe9a8"/><circle cx="76" cy="27" r="8" fill="#16223a"/>' +
+    '<g fill="#fff"><circle cx="44" cy="24" r="1.5"/><circle cx="56" cy="44" r="1.5"/><circle cx="90" cy="50" r="1.5"/></g>' +
+    '<circle cx="258" cy="40" r="34" fill="#ffd24a" opacity=".18"/><path d="M258 24l-13 22h26z" fill="#ffd24a"/><path d="M258 46v30" stroke="#c9a66b" stroke-width="4"/>' +
+    '<rect x="150" y="36" width="30" height="50" rx="6" fill="#10151f"/><rect x="154" y="41" width="22" height="36" rx="3" fill="#bfe8d4"/><path d="M159 50h12M159 56h8M159 62h10" stroke="#1f6f54" stroke-width="2.5" stroke-linecap="round"/></svg>'
+};
+SCENE.farm = '<svg class="scene" viewBox="0 0 320 96" aria-hidden="true"><rect width="320" height="96" fill="#fbe3b5"/><circle cx="44" cy="24" r="13" fill="#f2a93b"/>' +
+  '<path d="M0 58q80-14 160-4t160-6v48H0z" fill="#b98a4e"/><path d="M0 72q90-10 180-4t140-4v32H0z" fill="#9c6f38"/>' +
+  '<g stroke="#3f8a4a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M24 70v-12M21 70l-5-9M27 70l5-9M64 68v-12M61 68l-5-9M67 68l5-9M104 67v-12M101 67l-5-9M107 67l5-9M144 67v-12M141 67l-5-9M147 67l5-9"/></g>' +
+  '<g fill="#a8456b"><ellipse cx="24" cy="74" rx="6" ry="5"/><ellipse cx="64" cy="72" rx="6" ry="5"/><ellipse cx="104" cy="71" rx="6" ry="5"/><ellipse cx="144" cy="71" rx="6" ry="5"/></g>' +
+  '<g fill="#d9c08a" stroke="#8a6a35" stroke-width="2"><path d="M196 86q-6-26 4-36h26q10 10 4 36z"/><path d="M240 86q-6-26 4-36h26q10 10 4 36z"/><path d="M218 50q-6-22 4-30h26q10 8 4 30z"/></g>' +
+  '<g stroke="#8a6a35" stroke-width="2.5" stroke-linecap="round"><path d="M206 50l6-6 6 6M250 50l6-6 6 6M228 20l6-6 6 6"/></g>' +
+  '<g fill="#a8456b"><circle cx="286" cy="82" r="6"/><circle cx="298" cy="84" r="5"/><circle cx="292" cy="74" r="5"/></g></svg>';
+const TINT = { ask: "#1f6f54", catch: "#2f7fc1", safe: "#b8508a", quiz: "#dd7426", cert: "#e2a400", fast: "#7a4fb5" };
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+/* A new random order every time, so answers cannot be learned by position. */
+function shuffled(n) {
+  const a = Array.from({ length: n }, (_, k) => k);
+  for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
+  return a;
+}
+const cur = arr => arr[S.order ? S.order[S.i] : S.i];
+function bar(home) {
+  return '<header class="bar">' +
+    (home ? '<button class="pill" data-act="home">‹ ' + t("home") + '</button><div class="title"></div>' : '<div class="title">' + t("title") + '</div>') +
+    '<button class="pill ' + (S.lang === "en" ? "on" : "") + '" data-lang="en" aria-pressed="' + (S.lang === "en") + '">EN</button>' +
+    '<button class="pill ' + (S.lang === "ha" ? "on" : "") + '" data-lang="ha" aria-pressed="' + (S.lang === "ha") + '">HA</button>' +
+    '<button class="pill snd ' + (S.sound ? "" : "off") + '" data-act="sound" aria-label="' + t("sound") + '" aria-pressed="' + S.sound + '">♪</button>' +
+    '</header>';
+}
+function progress(n, i) {
+  let h = '<div class="progress">';
+  for (let k = 0; k < n; k++) h += '<i class="' + (k < i ? "done" : k === i ? "now" : "") + '"></i>';
+  return h + '</div>';
+}
+function stars3(score, max) {
+  const n = Math.max(0, Math.min(3, Math.round(score / max * 3)));
+  return '<span>' + "★".repeat(n) + '</span><span class="off">' + "★".repeat(3 - n) + '</span>';
+}
+function streakTag() {
+  return S.streak >= 2 ? '<div><span class="streak">× ' + S.streak + ' ' + t("streak") + '</span></div>' : "";
+}
+/* Robo "reads" a typed message by looking for words that show each ingredient is there. */
+function detect(raw, kw) {
+  const s = raw.toLowerCase().replace(/ɗ/g, "d").replace(/ƙ/g, "k").replace(/ɓ/g, "b").replace(/[’'`]/g, "")
+    .replace(/(\d),(\d)/g, "$1$2").replace(/(\d)([a-z])/g, "$1 $2");
+  const toks = s.split(/[^a-z0-9]+/);
+  return kw.map(list => list.some(w => /^\d+$/.test(w) ? toks.indexOf(w) >= 0 : s.indexOf(w) >= 0 || (w.length >= 5 && toks.some(tk => near(w, tk)))));
+}
+/* Forgive one spelling slip in longer words: "custmers", "mondy", "litinn". */
+function near(w, tk) {
+  if (tk.length < w.length - 1) return false;
+  return [w.length - 1, w.length, w.length + 1].some(n => lev1(w, tk.slice(0, n)));
+}
+function lev1(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+function ingHtml(got) {
+  return '<div class="ing">' + ["iWho", "iWhat", "iDetail", "iHow"].map((k, n) => '<span class="' + (got[n] ? "got" : "") + '">' + (got[n] ? "✓ " : "") + t(k) + '</span>').join("") + '</div>';
+}
+function rankKey(n) { return n >= TOTAL ? "r3" : n >= 24 ? "r2" : n >= 12 ? "r1" : "r0"; }
+function chatHead(mood) {
+  return '<div class="chat-head">' + robo(mood || "idle") + '<div><div class="nm">Robo</div><div class="on">' + t("practice") + '</div></div></div>';
+}
+function go(screen) {
+  clearConfetti();
+  if (fastTimer) { clearInterval(fastTimer); fastTimer = null; }
+  S.screen = screen; S.i = 0; S.run = 0; S.v = null; S.streak = 0; S.missed = [];
+  S.order = screen === "safe" || screen === "quiz" ? shuffled(COUNT[screen]) : null;
+  render(); window.scrollTo(0, 0);
+}
+function nextBtn(mode) {
+  return '<button class="btn" data-act="next">' + (S.i < COUNT[mode] - 1 ? t("next") : t("finish")) + '</button>';
+}
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+function home() {
+  const tot = total(), open = allDone();
+  const station = (id, name, sub) =>
+    '<button class="station" data-go="' + id + '"><span class="ico" style="background:' + TINT[id] + '">' + ICON[id] + '</span>' +
+    '<span><span class="name">' + t(name) + '</span><span class="sub">' + t(sub) + '</span></span>' +
+    '<span class="st">' + (S.best[id] ? '★ ' + S.best[id] + '/' + MAX[id] : '') + '</span></button>';
+  return bar(false) +
+    '<div class="hero">' + robo(open ? "happy" : "idle") + '<div><h1>' + t("title") + '</h1><p>' + t("tagline") + '</p></div></div>' +
+    '<div class="level"><div class="row"><span class="soft">' + t("rank") + '</span><b>' + t(rankKey(tot)) + '</b><span class="cnt">★ ' + tot + ' / ' + TOTAL + '</span></div>' +
+    '<div class="meter"><i style="width:' + Math.round(tot / TOTAL * 100) + '%"></i></div>' + (tot < TOTAL ? '<div class="gift">' + t("gift") + ' ★ ' + (tot < 12 ? 12 : tot < 24 ? 24 : TOTAL) + '</div>' : "") + '</div>' +
+    '<div class="page"><div class="path">' +
+    station("ask", "m1", "m1s") + station("catch", "m2", "m2s") + station("safe", "m3", "m3s") + station("quiz", "m4", "m4s") +
+    '<button class="station ' + (open ? "" : "locked") + '" data-go="cert"><span class="ico" style="background:' + TINT.cert + '">' + ICON.cert + '</span>' +
+    '<span><span class="name">' + t("m5") + '</span><span class="sub">' + t(open ? "m5open" : "m5s") + '</span></span></button>' +
+    '<button class="station ' + (S.best.safe ? "" : "locked") + '" data-go="fast"><span class="ico" style="background:' + TINT.fast + '">' + ICON.fast + '</span>' +
+    '<span><span class="name">' + t("fTitle") + '</span><span class="sub">' + t(S.best.safe ? "fSub" : "fLock") + '</span></span>' +
+    '<span class="st">' + (S.fastBest ? '⚡ ' + S.fastBest : '') + '</span></button>' +
+    '</div><div style="text-align:center"><button class="linkbtn" data-go="guide">' + t("gTitle") + '</button></div>' +
+    '<div class="foot">' + t("offline") + ' · ' + t("draft") + '</div></div>';
+}
+
+/* ----- Part 1 ----- */
+function msgHtml(m, isLastMe) {
+  if (m.k === "me") return '<div class="b me"' + (isLastMe ? ' id="latest"' : '') + '>' + m.text + '</div>';
+  if (m.k === "robo") {
+    const tw = m.fresh ? " tw" : "";
+    let h = '<div class="b robo">' + (m.fresh ? '<div class="typing"><i></i><i></i><i></i></div>' : '');
+    m.lines.forEach((ln, k) => { h += '<p class="' + (ln.bad ? "bad" : "") + tw + '" style="--i:' + k + '">' + ln.t + '</p>'; });
+    return h + '</div>';
+  }
+  const tw = m.fresh ? " tw" : "";
+  return '<div class="coach ' + (m.ok ? "ok" : "no") + tw + '" style="--i:' + m.after + '">' + m.title + (m.got ? ingHtml(m.got) : "") +
+    (m.hints && m.hints.length ? '<ul>' + m.hints.map(x => '<li>' + x + '</li>').join("") + '</ul>' : '') + '</div>';
+}
+function ask() {
+  const L = ASK[S.i];
+  if (!S.v) S.v = { on: new Set(), tries: 0, thread: [], stage: 1, stars: 0, order: shuffled(6), fOrder: shuffled(L.follow.opts.length), fTries: 0, fUsed: new Set() };
+  const v = S.v;
+  const all = L.parts.map((p, k) => ({ id: "p" + k, chip: p.chip })).concat(L.extras.map((x, k) => ({ id: "x" + k, chip: x.chip })));
+  let lastMe = -1; v.thread.forEach((m, k) => { if (m.k === "me") lastMe = k; });
+  const thread = v.thread.length
+    ? v.thread.map((m, k) => msgHtml(m, k === lastMe)).join("")
+    : '<div class="empty">' + t("startChat") + '</div>';
+
+  let mood = "idle";
+  v.thread.forEach(m => { if (m.k === "coach") mood = m.ok ? "happy" : "confused"; });
+  let composer;
+  if (v.stage === 1) {
+    let chips = "";
+    v.order.forEach(k => {
+      const c = all[k], on = v.on.has(c.id);
+      chips += '<button class="chip ' + (on ? "on" : "") + '" data-chip="' + c.id + '" aria-pressed="' + on + '"><span class="box">' + (on ? "✓" : "") + '</span><span>' + tx(c.chip) + '</span></button>';
+    });
+    const chosen = all.filter(c => v.on.has(c.id)).map(c => tx(c.chip));
+    const tabs = '<div class="tabs"><button class="' + (v.type ? "" : "on") + '" data-tab="tap">' + t("tabTap") + '</button>' +
+      '<button class="' + (v.type ? "on" : "") + '" data-tab="type">' + t("tabType") + '</button></div>';
+    if (v.type) composer = '<div class="composer">' + tabs + '<label class="label" for="ty">' + t("typeHint") + '</label>' +
+      '<textarea class="type" id="ty" maxlength="400">' + esc(v.typed || "") + '</textarea><div style="height:8px"></div>' +
+      '<button class="btn warn" data-act="send">' + t("send") + '</button></div>';
+    else composer = '<div class="composer">' + tabs + '<div class="label">' + t("pick") + '</div><div class="chips">' + chips + '</div>' +
+      '<div class="draft"><div class="txt ' + (chosen.length ? "" : "empty") + '">' + (chosen.length ? chosen.join(". ") + "." : t("emptymsg")) + '</div>' +
+      '<button class="sendbtn" data-act="send" aria-label="' + t("send") + '"' + (chosen.length ? "" : " disabled") + '>' + ICON.send + '</button></div></div>';
+  } else if (v.stage === 2) {
+    let opts = "";
+    v.fOrder.forEach(k => {
+      const o = L.follow.opts[k];
+      opts += '<button class="opt ' + (v.fUsed.has(k) ? "miss" : "") + '" data-fu="' + k + '"' + (v.fUsed.has(k) ? " disabled" : "") + '>' + tx(o.say) + '</button>';
+    });
+    composer = '<div class="composer"><div class="label">' + t("nextStep") + '</div><p class="ask-line">' + tx(L.follow.ask) + '</p>' +
+      '<div class="label">' + t("pickNext") + '</div>' + opts + '</div>';
+  } else {
+    composer = '<div class="composer"><div class="starline pop">' + stars3(v.stars, 3) + '</div>' + streakTag() +
+      '<div class="real"><div class="label">' + t("realTitle") + '</div><p class="realmsg">' + esc(v.winText || "") + '</p><p class="realhint">' + t("realHint") + '</p>' +
+      '<button class="btn alt" data-act="copy">' + t(v.copied ? "copied" : "copy") + '</button></div>' + nextBtn("ask") + '</div>';
+  }
+  return bar(true) + '<div class="page">' + progress(ASK.length, S.i) +
+    '<div class="card">' + SCENE[L.scene] + '<div class="who"><span class="avatar" style="background:' + L.who.color + '">' + L.who.name[0] + '</span><span class="role">' + tx(L.who.role) + '</span></div>' +
+    '<div class="label">' + t("goal") + '</div><h2>' + tx(L.goal) + '</h2><div class="know"><div class="label">' + t("know") + '</div>' + tx(L.brief) + '</div></div>' +
+    '<div class="chat">' + chatHead(mood) + '<div class="thread">' + thread + '</div>' + composer + '</div></div>';
+}
+
+/* ----- Part 2 ----- */
+function catchIt() {
+  const R = CATCH[S.i];
+  if (!S.v) S.v = { misses: new Set(), found: false, stars: 0, order: shuffled(R.items.length) };
+  const v = S.v;
+  let items = "";
+  v.order.forEach(k => {
+    const it = R.items[k];
+    const cls = v.found && k === R.wrong ? "hit" : v.misses.has(k) ? "miss" : "";
+    items += '<button class="sent ' + cls + '" data-stmt="' + k + '"' + (v.found || v.misses.has(k) ? " disabled" : "") + '>' + tx(it) + '</button>';
+  });
+  let note;
+  if (v.found) {
+    note = '<div class="note ok pop">' + t("catchYes") + ' ' + tx(R.fix) + streakTag() + '<div class="starline">' + stars3(v.stars, 3) + '</div></div>' + nextBtn("catch");
+  } else {
+    note = '<p class="ask-line">' + t("catchAsk") + '</p>' + (v.misses.size ? '<div class="note no pop">' + t("catchNo") + '</div>' : '');
+  }
+  return bar(true) + '<div class="page">' + progress(CATCH.length, S.i) +
+    '<div class="chat">' + chatHead(v.found ? "confused" : v.misses.size ? "happy" : "idle") + '<div class="thread"><div class="b me">' + tx(R.q) + '</div>' +
+    '<div class="b robo"><span class="sure">' + t(v.found ? "sureNo" : "sure") + '</span><p><strong>' + t(v.found ? "oops" : "boast") + '</strong></p>' + items + '</div></div></div>' + note + '</div>';
+}
+
+/* ----- Part 3 ----- */
+function safe() {
+  const C = cur(SAFE);
+  if (!S.v) S.v = { answered: null };
+  const v = S.v, done = v.answered !== null, ok = done && v.answered === C.secret;
+  const say = !done ? "roboAsks" : C.secret ? (ok ? "roboNo" : "roboGot") : (ok ? "roboOk" : "roboOk");
+  const mood = !done ? "idle" : C.secret ? (ok ? "confused" : "happy") : "happy";
+  const body = !done
+    ? '<p class="ask-line" style="text-align:center">' + t("safeAsk") + '</p><div class="two"><button class="btn" data-safe="0">' + t("safeYes") + '</button><button class="btn warn" data-safe="1">' + t("safeNo") + '</button></div>'
+    : '<div class="note ' + (ok ? "ok" : "no") + ' pop">' + (ok ? t("right") : t("wrong")) + ' <strong>' + (C.secret ? t("safeNo") : t("safeYes")) + '.</strong> ' + tx(C.why) + (ok ? streakTag() : "") + '</div>' + nextBtn("safe");
+  return bar(true) + '<div class="page">' + progress(SAFE.length, S.i) +
+    '<div class="chat"><div class="thread" style="flex-direction:row;align-items:center;gap:10px">' +
+    '<span style="width:58px;flex:none">' + robo(mood) + '</span><div class="b robo" style="max-width:none"><strong>' + t(say) + '</strong></div></div></div>' +
+    '<div class="bigcard" id="swipe">' + tx(C.text) + '</div>' + (done ? "" : '<p class="swipehint">' + t("swipe") + '</p>') + body + '</div>';
+}
+
+/* ----- Part 4 ----- */
+function quiz() {
+  const Q = cur(QUIZ);
+  if (!S.v) S.v = { picked: null, order: shuffled(Q.opts.length) };
+  const v = S.v, done = v.picked !== null;
+  let opts = "";
+  v.order.forEach(k => {
+    const o = Q.opts[k];
+    const cls = done ? (o.ok ? "hit" : k === v.picked ? "miss" : "") : "";
+    opts += '<button class="opt ' + cls + '" data-opt="' + k + '"' + (done ? " disabled" : "") + '>' + tx(o.t) + '</button>';
+  });
+  const right = done && Q.opts[v.picked].ok;
+  return bar(true) + '<div class="page">' + progress(QUIZ.length, S.i) +
+    '<div class="card"><div class="who" style="margin-bottom:6px"><span style="width:46px;flex:none">' + robo(done ? (right ? "happy" : "confused") : "idle") + '</span>' +
+    '<span class="label" style="margin:0">' + t("m4") + ' · ' + (S.i + 1) + ' / ' + QUIZ.length + '</span></div><h2>' + tx(Q.q) + '</h2>' + opts + '</div>' +
+    (done ? '<div class="note ' + (right ? "ok" : "no") + ' pop">' + (right ? t("right") : t("wrong")) + ' ' + tx(Q.why) + (right ? streakTag() : "") + '</div>' + nextBtn("quiz") : '') + '</div>';
+}
+
+/* ----- End of a part ----- */
+function lesson() {
+  const m = S.v.mode;
+  return bar(true) + '<div class="page"><div class="end">' + robo("happy") + '<h1>' + t("done") + '</h1>' +
+    '<div class="starline">' + stars3(S.run, MAX[m]) + '</div><p><strong>★ ' + S.run + ' / ' + MAX[m] + '</strong></p></div>' +
+    (S.v.up ? '<div class="card giftcard pop"><div class="label">' + t("lvlUp") + '</div><h2>' + t(S.v.up) + '</h2><p style="margin:6px 0 0">' + t({ r1: "g12", r2: "g24", r3: "gTop" }[S.v.up]) + '</p></div>' : "") +
+    '<div class="card"><div class="label">' + t("remember") + '</div><p style="margin:0">' + t(LESSON[m]) + '</p></div>' +
+    (S.missed.length ? '<div class="card guide"><div class="label">' + t("review") + '</div><ul>' + S.missed.map(x => '<li>' +
+        (x.safe ? '<strong>' + tx(x.safe.text) + ':</strong> ' + t(x.safe.secret ? "safeNo" : "safeYes") + '. ' + tx(x.safe.why) : tx(x)) + '</li>').join("") + '</ul></div>'
+      : S.run === MAX[m] ? '<div class="note ok">' + t("perfect") + '</div>' : "") +
+    '<button class="btn" data-act="home">' + t("home") + '</button><div style="height:10px"></div>' +
+    '<button class="btn alt" data-go="' + m + '">' + t("again") + '</button></div>';
+}
+
+/* ----- Certificate ----- */
+function cert() {
+  if (!allDone()) {
+    return bar(true) + '<div class="page"><div class="end">' + robo("idle") + '<h1>' + t("m5") + '</h1></div>' +
+      '<div class="card"><p style="margin:0">' + t("certLock") + '</p></div><button class="btn" data-act="home">' + t("home") + '</button></div>';
+  }
+  if (!S.name) {
+    return bar(true) + '<div class="page"><div class="end">' + robo("happy") + '<h1>' + t("done") + '</h1></div>' +
+      '<div class="card"><label class="label" for="nm">' + t("nameAsk") + '</label><input class="field" id="nm" maxlength="40" autocomplete="name">' +
+      '<button class="btn" data-act="cert">' + t("makeCert") + '</button></div></div>';
+  }
+  const tot = total();
+  const date = new Date().toLocaleDateString(S.lang === "ha" ? "ha-NG" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return bar(true) + '<div class="page"><div class="cert pop">' +
+    '<svg class="seal" viewBox="0 0 64 64"><circle cx="32" cy="26" r="18" fill="#e2a400"/><circle cx="32" cy="26" r="13" fill="none" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M32 17l2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L32 31.3l-5.7 3 1.2-6.3-4.6-4.4 6.3-.8z" fill="#fff"/><path d="M22 41l-4 19 14-7 14 7-4-19" fill="#dd7426"/></svg>' +
+    '<div class="ttl">' + t("certTitle") + '</div><p class="soft" style="margin:10px 0 0">' + t("certThis") + '</p>' +
+    '<div class="nm">' + esc(S.name) + '</div><p>' + t("certDid") + '</p>' +
+    '<ul><li>' + t("s1") + '</li><li>' + t("s2") + '</li><li>' + t("s3") + '</li></ul>' +
+    '<div class="starline">' + stars3(tot, TOTAL) + '</div><p><strong>★ ' + tot + ' / ' + TOTAL + ' · ' + t(rankKey(tot)) + '</strong></p>' +
+    '<p class="meta">' + t("title") + ' · ' + date + '</p></div>' +
+    '<p class="soft noprint" style="text-align:center">' + t("certHint") + '</p>' +
+    '<div class="noprint"><button class="btn" data-act="home">' + t("home") + '</button><div style="height:10px"></div>' +
+    '<button class="btn alt" data-act="rename">' + t("changeName") + '</button></div></div>';
+}
+
+/* ----- For trainers ----- */
+function guide() {
+  if (!S.v) S.v = { step: 0 };
+  const st = S.v.step;
+  return bar(true) + '<div class="page guide"><h1>' + t("gTitle") + '</h1>' +
+    '<div class="card"><div class="label">' + t("gHow") + '</div><ol><li>' + t("g1") + '</li><li>' + t("g2") + '</li><li>' + t("g3") + '</li></ol></div>' +
+    '<div class="card"><div class="label">' + t("gq") + '</div><ul><li>' + t("q1") + '</li><li>' + t("q2") + '</li><li>' + t("q3") + '</li></ul></div>' +
+    (st === 2 ? '<div class="note ok pop">' + t("resetDone") + '</div>'
+              : '<button class="btn ' + (st === 1 ? "warn" : "alt") + '" data-act="reset">' + t(st === 1 ? "resetSure" : "reset") + '</button>') +
+    '</div>';
+}
+
+/* ----- Bonus: lightning round ----- */
+function fast() {
+  if (!S.v) S.v = { phase: "ready" };
+  const v = S.v;
+  if (v.phase === "ready") {
+    return bar(true) + '<div class="page"><div class="end">' + robo("idle") + '<h1>⚡ ' + t("fTitle") + '</h1><p>' + t("fRule") + '</p>' +
+      '<p class="soft">' + t("fBest") + ': <strong>' + S.fastBest + '</strong></p></div><button class="btn warn" data-act="fgo">' + t("fGo") + '</button></div>';
+  }
+  if (v.phase === "over") {
+    return bar(true) + '<div class="page"><div class="end">' + robo("happy") + '<h1>' + t("fTime") + '</h1><div class="bigscore pop">' + v.score + '</div>' +
+      (v.record ? '<div><span class="streak">' + t("fNew") + '</span></div>' : "") + '<p class="soft" style="margin-top:8px">' + t("fBest") + ': <strong>' + S.fastBest + '</strong></p></div>' +
+      '<button class="btn warn" data-go="fast">' + t("again") + '</button><div style="height:10px"></div><button class="btn alt" data-act="home">' + t("home") + '</button></div>';
+  }
+  const left = Math.max(0, (v.end - performance.now()) / 1000);
+  return bar(true) + '<div class="page"><div class="fasthud"><span>⏱ <b id="tnum">' + Math.ceil(left) + '</b></span>' +
+    '<span class="combo">' + (v.combo >= 3 ? '🔥 × ' + v.combo : "") + '</span><span>★ <b>' + v.score + '</b></span></div>' +
+    '<div class="meter fastbar"><i id="tbar" style="width:' + Math.min(100, left / FAST_SECS * 100) + '%"></i></div>' +
+    '<div class="bigcard fastcard ' + (v.flash || "") + '" id="swipe">' + tx(FAST[v.deck[v.k]].text) + '</div>' +
+    '<div class="two"><button class="btn" data-fast="0">' + t("safeYes") + '</button><button class="btn warn" data-fast="1">' + t("safeNo") + '</button></div></div>';
+}
+function tickFast() {
+  const v = S.v;
+  if (S.screen !== "fast" || !v || v.phase !== "play") { clearInterval(fastTimer); fastTimer = null; return; }
+  const left = (v.end - performance.now()) / 1000;
+  if (left <= 0) { finishFast(); return; }
+  const n = document.getElementById("tnum"), b = document.getElementById("tbar");
+  if (n) n.textContent = Math.ceil(left);
+  if (b) b.style.width = Math.min(100, left / FAST_SECS * 100) + "%";
+}
+function finishFast() {
+  const v = S.v;
+  if (fastTimer) { clearInterval(fastTimer); fastTimer = null; }
+  v.phase = "over"; v.record = v.score > S.fastBest;
+  if (v.record) { S.fastBest = v.score; store.set("afs_fast", S.fastBest); confetti(); }
+  SFX.win(); render(); window.scrollTo(0, 0);
+}
+function answerFast(secret) {
+  const v = S.v;
+  if (S.screen !== "fast" || !v || v.phase !== "play") return;
+  if (secret === FAST[v.deck[v.k]].secret) {
+    v.combo++; v.score += v.combo >= 3 ? 2 : 1; v.flash = "fok";
+    if (v.combo === 3) SFX.good(); else { SFX.on(); buzz(20); }
+  } else { v.combo = 0; v.end -= 3000; v.flash = "fno"; SFX.bad(); }
+  v.k++;
+  if (v.k >= v.deck.length) { const last = v.deck[v.deck.length - 1]; do { v.deck = shuffled(FAST.length); } while (v.deck[0] === last); v.k = 0; }
+  if (v.end - performance.now() <= 0) finishFast(); else render();
+}
+
+const SCREENS = { fast: fast, home: home, ask: ask, catch: catchIt, safe: safe, quiz: quiz, lesson: lesson, cert: cert, guide: guide };
+
+function render() {
+  document.documentElement.lang = S.lang;
+  document.title = t("title");
+  app.innerHTML = SCREENS[S.screen]();
+  if (S.v && S.v.thread) S.v.thread.forEach(m => { m.fresh = false; });
+}
+function rerenderKeepScroll() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function showLatest() { const el = document.getElementById("latest"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+app.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+
+  if (d.act === "sound") { S.sound = !S.sound; store.set("afs_sound", S.sound); SFX.on(); rerenderKeepScroll(); return; }
+  if (d.lang) { S.lang = d.lang; store.set("afs_lang", S.lang); SFX.tap(); rerenderKeepScroll(); return; }
+  if (d.go === "fast" && !S.best.safe) { SFX.bad(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
+  if (d.go) { SFX.tap(); go(d.go); return; }
+  if (d.act === "fgo") {
+    const v = S.v;
+    v.phase = "play"; v.score = 0; v.combo = 0; v.deck = shuffled(FAST.length); v.k = 0; v.flash = "";
+    v.end = performance.now() + FAST_SECS * 1000;
+    SFX.sent(); fastTimer = setInterval(tickFast, 100); render(); return;
+  }
+  if (d.fast !== undefined) { answerFast(d.fast === "1"); return; }
+  if (d.act === "home") { SFX.tap(); go("home"); return; }
+
+  /* Part 1: build and send a message */
+  if (d.chip) {
+    const v = S.v;
+    if (v.on.has(d.chip)) { v.on.delete(d.chip); SFX.off(); } else { v.on.add(d.chip); SFX.on(); }
+    rerenderKeepScroll(); return;
+  }
+  if (d.act === "send") {
+    const L = ASK[S.i], v = S.v;
+    let typedText = null, found = null, rawTyped = null;
+    if (v.type) {
+      const box = document.getElementById("ty"), raw = box ? box.value.trim() : "";
+      if (!raw) { if (box) box.focus(); return; }
+      typedText = esc(raw); rawTyped = raw; found = detect(raw, L.kw); v.typed = "";
+    }
+    const has = id => found ? (id[0] === "p" && found[Number(id[1])]) : v.on.has(id);
+    v.tries++;
+    const all = L.parts.map((p, k) => ({ id: "p" + k, chip: p.chip })).concat(L.extras.map((x, k) => ({ id: "x" + k, chip: x.chip })));
+    const text = typedText !== null ? typedText : all.filter(c => v.on.has(c.id)).map(c => tx(c.chip)).join(". ") + ".";
+    const lines = L.parts.map((p, k) => { const ok = has("p" + k); return { t: tx(ok ? p.good : p.bad), bad: !ok }; });
+    L.extras.forEach((x, k) => { if (has("x" + k)) lines.push({ t: tx(x.line), bad: true }); });
+    const got = L.parts.map((p, k) => !!has("p" + k));
+    const win = lines.every(ln => !ln.bad);
+    v.thread.push({ k: "me", text: text }, { k: "robo", lines: lines, fresh: true });
+    if (win) {
+      v.thread.push({ k: "coach", ok: true, title: t("win"), got: got, after: lines.length, fresh: true });
+      v.stage = 2;
+      v.winText = rawTyped !== null ? rawTyped : (L.cmd ? tx(L.cmd) + " " : "") + text;
+    } else {
+      const hk = { who: "hWho", what: "hWhat", detail: "hDetail", how: "hHow" }, hints = [];
+      L.parts.forEach((p, k) => { if (!has("p" + k)) hints.push(t(hk[p.slot])); });
+      if (L.extras.some((x, k) => has("x" + k))) hints.push(t("hExtra"));
+      v.thread.push({ k: "coach", ok: false, title: t("fix"), hints: hints, got: got, after: lines.length, fresh: true });
+      S.streak = 0;
+    }
+    SFX.sent();
+    lines.forEach((ln, k) => SFX.talk(0.7 + k * 0.4));
+    if (win) SFX.good(0.7 + lines.length * 0.4); else SFX.bad(0.7 + lines.length * 0.4);
+    render(); showLatest(); return;
+  }
+  if (d.fu !== undefined) {
+    const L = ASK[S.i], v = S.v, k = Number(d.fu), o = L.follow.opts[k];
+    v.fTries++;
+    v.thread.push({ k: "me", text: tx(o.say) }, { k: "robo", lines: [{ t: tx(o.reply), bad: !o.best }], fresh: true });
+    SFX.sent(); SFX.talk(0.7);
+    if (o.best) {
+      v.thread.push({ k: "coach", ok: true, title: t("fuWin"), after: 1, fresh: true });
+      v.stage = 3;
+      v.stars = (v.tries === 1 ? 2 : 1) + (v.fTries === 1 ? 1 : 0);
+      S.run += v.stars;
+      S.streak = v.stars === 3 ? S.streak + 1 : 0;
+      SFX.good(1.1);
+      const mark = v;
+      setTimeout(() => { if (S.v === mark) confetti(); }, 1100);
+    } else {
+      v.fUsed.add(k);
+      v.thread.push({ k: "coach", ok: false, title: t("notBest"), after: 1, fresh: true });
+      SFX.bad(1.1);
+    }
+    render(); showLatest(); return;
+  }
+
+  if (d.act === "copy") {
+    const mark = S.v, txt = mark.winText || "";
+    const done = () => { if (S.v !== mark) return; mark.copied = true; SFX.on(); rerenderKeepScroll(); };
+    const old = () => {
+      try {
+        const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (ok) { done(); return; }
+      } catch (e) {}
+      /* Copy was refused: select the message so it can be copied by hand. */
+      try { const el = app.querySelector(".realmsg"), r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {}
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, old); else old(); } catch (e) { old(); }
+    return;
+  }
+
+  /* Part 2 */
+  if (d.stmt !== undefined) {
+    const R = CATCH[S.i], v = S.v, k = Number(d.stmt);
+    if (k === R.wrong) {
+      v.found = true; v.stars = Math.max(1, 3 - v.misses.size); S.run += v.stars;
+      S.streak = v.misses.size === 0 ? S.streak + 1 : 0; SFX.good(); confetti(); rerenderKeepScroll();
+    } else {
+      if (!v.misses.size) S.missed.push(R.fix);
+      v.misses.add(k); S.streak = 0; SFX.bad(); rerenderKeepScroll();
+      const el = app.querySelector('[data-stmt="' + k + '"]'); if (el) el.classList.add("shake");
+    }
+    return;
+  }
+
+  /* Part 3 */
+  if (d.safe !== undefined) { answerSafe(d.safe === "1"); return; }
+  if (d.tab) { S.v.type = d.tab === "type"; SFX.tap(); rerenderKeepScroll(); return; }
+  if (d.act === "reset") {
+    if (S.v.step === 0) { S.v.step = 1; }
+    else {
+      S.best = { ask: 0, catch: 0, safe: 0, quiz: 0 }; S.name = "";
+      store.set("afs2_best", S.best); store.set("afs_name", ""); S.fastBest = 0; store.set("afs_fast", 0); S.v.step = 2; SFX.on();
+    }
+    render(); return;
+  }
+
+  /* Part 4 */
+  if (d.opt !== undefined) {
+    const Q = cur(QUIZ);
+    S.v.picked = Number(d.opt);
+    if (Q.opts[S.v.picked].ok) { S.run += 1; S.streak++; SFX.good(); } else { S.streak = 0; SFX.bad(); S.missed.push(Q.why); }
+    rerenderKeepScroll(); return;
+  }
+
+  /* Certificate */
+  if (d.act === "cert") {
+    const el = document.getElementById("nm"), nm = el ? el.value.trim() : "";
+    if (!nm) { if (el) { el.focus(); el.classList.add("shake"); } return; }
+    S.name = nm; store.set("afs_name", nm); SFX.win(); confetti(); render(); window.scrollTo(0, 0); return;
+  }
+  if (d.act === "rename") { S.name = ""; store.set("afs_name", ""); render(); return; }
+
+  if (d.act === "next") {
+    const m = S.screen;
+    clearConfetti();
+    if (S.i < COUNT[m] - 1) { SFX.tap(); S.i++; S.v = null; render(); window.scrollTo(0, 0); }
+    else {
+      const before = rankKey(total());
+      if (S.run > S.best[m]) { S.best[m] = S.run; store.set("afs2_best", S.best); }
+      const after = rankKey(total());
+      S.screen = "lesson"; S.v = { mode: m, up: after !== before ? after : null }; SFX.win(); confetti(); render(); window.scrollTo(0, 0);
+    }
+  }
+});
+function answerSafe(secret) {
+  if (S.screen !== "safe" || S.v.answered !== null) return;
+  S.v.answered = secret;
+  const C = cur(SAFE);
+  if (secret === C.secret) { S.run += 1; S.streak++; SFX.good(); } else { S.streak = 0; SFX.bad(); S.missed.push({ safe: C }); }
+  rerenderKeepScroll();
+}
+/* Swipe the secret card: left = safe to share, right = keep it secret (same sides as the buttons). */
+let drag = null;
+app.addEventListener("pointerdown", e => {
+  const c = e.target.closest("#swipe");
+  if (!c || !S.v) return;
+  if (!(S.screen === "safe" && S.v.answered === null) && !(S.screen === "fast" && S.v.phase === "play")) return;
+  drag = { x: e.clientX, dx: 0, el: c }; c.classList.add("drag");
+});
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x; drag.dx = dx;
+  drag.el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 18) + "deg)";
+  drag.el.style.background = Math.abs(dx) < 40 ? "" : dx < 0 ? "var(--green-pale)" : "var(--orange-pale)";
+});
+function endDrag() {
+  if (!drag) return;
+  const dx = drag.dx, el = drag.el; drag = null; el.classList.remove("drag");
+  if (Math.abs(dx) > 80) { if (S.screen === "fast") answerFast(dx > 0); else answerSafe(dx > 0); } else { el.style.transform = ""; el.style.background = ""; }
+}
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", endDrag);
+app.addEventListener("input", e => { if (e.target.id === "ty" && S.v) S.v.typed = e.target.value; });
+app.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "nm") { const b = app.querySelector('[data-act="cert"]'); if (b) b.click(); }
+});
+
+render();
+</script>
+</body>
+</html>
